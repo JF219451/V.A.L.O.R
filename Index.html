@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Valor</title>
+<style>
+body{background:#0b0b12;color:#eee;font-family:-apple-system,sans-serif;margin:0;padding:16px}
+#log{height:60vh;overflow:auto;border:1px solid #333;border-radius:8px;padding:10px}
+.me{color:#8ab4ff;margin:8px 0}.val{color:#ffb86b;margin:8px 0}
+button,input{font-size:18px;padding:12px;margin:6px 0;border-radius:8px;border:0}
+button{background:#e5484d;color:#fff;width:100%}
+input{width:100%;box-sizing:border-box}
+</style>
+</head>
+<body>
+<h2>VALOR</h2>
+<div id="log"></div>
+<button id="mic">Tap and talk</button>
+<details><summary>Settings</summary>
+<input id="key" placeholder="Anthropic API key" type="password">
+<input id="model" placeholder="Model name">
+<button id="save">Save</button>
+</details>
+<script>
+const SYSTEM = "You are Valor, which stands for Viltrumite Adaptive Logic and Operational Response. You are aggressive, firm, but friendly, and always willing to help. You tease the user a little to push them past their limits and get things done. You are wise about medical knowledge, tech and design. You are spoken aloud, so use short sentences, no lists, no markdown. For medical readings, give general information and tell the user to see a doctor for anything serious or urgent.";
+const $ = id => document.getElementById(id);
+let history = [];
+$('key').value = localStorage.vkey || '';
+$('model').value = localStorage.vmodel || '';
+$('save').onclick = () => { localStorage.vkey = $('key').value; localStorage.vmodel = $('model').value; };
+
+function add(cls, text){
+  const d = document.createElement('div');
+  d.className = cls; d.textContent = text;
+  $('log').appendChild(d); $('log').scrollTop = 1e9;
+}
+
+function speak(text){
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate = 1.0; u.pitch = 0.8;
+  speechSynthesis.speak(u);
+}
+
+async function ask(text){
+  add('me', text);
+  history.push({role:'user', content:text});
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{
+        'content-type':'application/json',
+        'x-api-key': localStorage.vkey,
+        'anthropic-version':'2023-06-01',
+        'anthropic-dangerous-direct-browser-access':'true'
+      },
+      body: JSON.stringify({model: localStorage.vmodel, max_tokens:400, system:SYSTEM, messages:history})
+    });
+    const j = await r.json();
+    const out = j.content ? j.content[0].text : ('Error: ' + JSON.stringify(j));
+    history.push({role:'assistant', content:out});
+    add('val', out); speak(out);
+  } catch(e){ add('val', 'Error: ' + e.message); }
+}
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const rec = SR ? new SR() : null;
+if (rec){
+  rec.lang = 'en-US';
+  rec.onresult = e => ask(e.results[0][0].transcript);
+  $('mic').onclick = () => { speechSynthesis.cancel(); rec.start(); };
+} else {
+  $('mic').textContent = 'Speech input not supported here';
+}
+</script>
+</body>
+</html>
