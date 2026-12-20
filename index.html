@@ -1,111 +1,694 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Valor</title>
+<meta name="theme-color" content="#080000">
+<title>VALOR</title>
+
 <style>
-:root{--r:#ff2a2a;--d:#7a0f0f}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 38%,#2a0505 0%,#0a0000 55%,#000 100%);color:#ffb3b3;font-family:"Courier New",monospace;display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top) 16px 16px}
-h1{letter-spacing:14px;font-weight:300;margin:22px 0 0 14px;color:var(--r);text-shadow:0 0 18px var(--r)}
-#sub{font-size:11px;letter-spacing:3px;color:var(--d);margin:4px 0 0}
-#reactor{position:relative;width:240px;height:240px;margin:26px 0 8px}
-.ring{position:absolute;border-radius:50%;border:2px solid var(--r);box-shadow:0 0 14px var(--r),inset 0 0 14px var(--r)}
-.r1{inset:0;border-style:dashed;animation:spin 18s linear infinite}
-.r2{inset:22px;border-width:4px;border-color:#a31515;animation:spin 12s linear infinite reverse}
-.r3{inset:48px;border-style:dotted;animation:spin 8s linear infinite}
-.r4{inset:74px;border-width:3px;animation:spin 5s linear infinite reverse}
-#core{position:absolute;inset:98px;border-radius:50%;background:radial-gradient(circle,#fff 0%,#ff6a6a 35%,var(--r) 70%);box-shadow:0 0 40px 10px var(--r);animation:pulse 3s ease-in-out infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes pulse{50%{transform:scale(.88);opacity:.8}}
-body.listening #core{animation-duration:.7s}
-body.speaking #core{animation-duration:.35s;box-shadow:0 0 70px 24px var(--r)}
-body.thinking .r1,body.thinking .r3{animation-duration:2s}
-#status{letter-spacing:4px;font-size:13px;color:var(--r);height:18px}
-#log{width:100%;max-width:560px;flex:1;max-height:26vh;overflow:auto;margin-top:12px;padding:10px;border-top:1px solid var(--d);border-bottom:1px solid var(--d);font-size:14px}
-.me{color:#ff9a9a;margin:6px 0}.val{color:#fff;margin:6px 0;text-shadow:0 0 6px var(--r)}
-button,input{font:inherit;font-size:16px;padding:14px;border-radius:6px;border:1px solid var(--r);background:#1a0000;color:#ffb3b3;width:100%;max-width:560px;margin-top:10px}
-#mic{background:var(--r);color:#000;letter-spacing:4px;font-weight:bold;box-shadow:0 0 20px var(--r)}
-details{width:100%;max-width:560px;margin-top:8px;font-size:13px}
+:root {
+  --r:#ff2a2a;
+  --d:#7a0f0f;
+  --bg:#080000;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  min-height:100vh;
+  min-height:100dvh;
+  background:radial-gradient(circle at 50% 38%,#2a0505 0%,#0a0000 55%,#000 100%);
+  color:#ffb3b3;
+  font-family:"Courier New",monospace;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:env(safe-area-inset-top) 16px 16px;
+}
+
+h1 {
+  letter-spacing:14px;
+  font-weight:300;
+  margin:22px 0 0 14px;
+  color:var(--r);
+  text-shadow:0 0 18px var(--r);
+}
+
+#sub {
+  font-size:11px;
+  letter-spacing:2px;
+  color:var(--d);
+  margin:4px 0 0;
+  text-align:center;
+}
+
+#reactor {
+  position:relative;
+  width:240px;
+  height:240px;
+  margin:26px 0 8px;
+  flex-shrink:0;
+}
+
+.ring {
+  position:absolute;
+  border-radius:50%;
+  border:2px solid var(--r);
+  box-shadow:0 0 14px var(--r),inset 0 0 14px var(--r);
+}
+
+.r1 {
+  inset:0;
+  border-style:dashed;
+  animation:spin 18s linear infinite;
+}
+
+.r2 {
+  inset:22px;
+  border-width:4px;
+  border-color:#a31515;
+  animation:spin 12s linear infinite reverse;
+}
+
+.r3 {
+  inset:48px;
+  border-style:dotted;
+  animation:spin 8s linear infinite;
+}
+
+.r4 {
+  inset:74px;
+  border-width:3px;
+  animation:spin 5s linear infinite reverse;
+}
+
+#core {
+  position:absolute;
+  inset:98px;
+  border-radius:50%;
+  background:radial-gradient(circle,#fff 0%,#ff6a6a 35%,var(--r) 70%);
+  box-shadow:0 0 40px 10px var(--r);
+  animation:pulse 3s ease-in-out infinite;
+}
+
+@keyframes spin {
+  to { transform:rotate(360deg); }
+}
+
+@keyframes pulse {
+  50% { transform:scale(.88); opacity:.8; }
+}
+
+body.listening #core { animation-duration:.7s; }
+
+body.speaking #core {
+  animation-duration:.35s;
+  box-shadow:0 0 70px 24px var(--r);
+}
+
+body.thinking .r1,
+body.thinking .r3 {
+  animation-duration:2s;
+}
+
+#status {
+  letter-spacing:4px;
+  font-size:13px;
+  color:var(--r);
+  min-height:18px;
+  text-align:center;
+}
+
+#log {
+  width:100%;
+  max-width:560px;
+  flex:1;
+  min-height:100px;
+  max-height:26vh;
+  overflow-y:auto;
+  margin-top:12px;
+  padding:10px;
+  border-top:1px solid var(--d);
+  border-bottom:1px solid var(--d);
+  font-size:14px;
+}
+
+.me {
+  color:#ff9a9a;
+  margin:8px 0;
+  overflow-wrap:anywhere;
+}
+
+.val {
+  color:#fff;
+  margin:8px 0;
+  text-shadow:0 0 6px var(--r);
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+
+.error {
+  color:#ff7777;
+  margin:8px 0;
+  overflow-wrap:anywhere;
+}
+
+button,input {
+  font:inherit;
+  font-size:16px;
+  padding:14px;
+  border-radius:6px;
+  border:1px solid var(--r);
+  background:#1a0000;
+  color:#ffb3b3;
+  width:100%;
+  max-width:560px;
+  margin-top:10px;
+}
+
+input:focus {
+  outline:1px solid #ff7777;
+}
+
+button {
+  cursor:pointer;
+}
+
+button:disabled {
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+#mic {
+  background:var(--r);
+  color:#000;
+  letter-spacing:4px;
+  font-weight:bold;
+  box-shadow:0 0 20px var(--r);
+}
+
+#connection {
+  font-size:10px;
+  letter-spacing:2px;
+  color:#777;
+  margin-top:10px;
+  text-align:center;
+}
+
+#footer {
+  font-size:9px;
+  color:#551010;
+  letter-spacing:2px;
+  margin-top:14px;
+  text-align:center;
+}
+
+@media(max-height:700px) {
+  #reactor {
+    transform:scale(.8);
+    margin:-5px 0;
+  }
+}
 </style>
 </head>
+
 <body>
+
 <h1>VALOR</h1>
-<p id="sub">VILTRUMITE ADAPTIVE LOGIC AND OPERATIONAL RESPONSE</p>
-<div id="reactor"><div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div><div class="ring r4"></div><div id="core"></div></div>
-<div id="status">ONLINE</div>
-<div id="log"></div>
-<input id="typed" placeholder="Type to Valor"><button id="send">SEND</button>
+
+<p id="sub">
+VILTRUMITE ADAPTIVE LOGIC AND OPERATIONAL RESPONSE
+</p>
+
+<div id="reactor">
+  <div class="ring r1"></div>
+  <div class="ring r2"></div>
+  <div class="ring r3"></div>
+  <div class="ring r4"></div>
+  <div id="core"></div>
+</div>
+
+<div id="status">INITIALIZING</div>
+
+<div id="log" aria-live="polite"></div>
+
+<input
+  id="typed"
+  placeholder="Speak to Valor..."
+  autocomplete="off"
+>
+
+<button id="send">SEND</button>
+
 <button id="mic">TAP TO TALK</button>
-<details><summary>SETTINGS</summary>
-<input id="key" placeholder="Anthropic API key" type="password">
-<input id="model" placeholder="Model name">
-<button id="save">SAVE</button>
-</details>
+
+<div id="connection">CONNECTING TO VALOR CORE</div>
+
+<div id="footer">
+  VILTRUMITE SYSTEMS // AUTHORIZED CONNECTION
+</div>
+
 <script>
-const SYSTEM = "You are Valor, which stands for Viltrumite Adaptive Logic and Operational Response. You are aggressive, firm, but friendly, and always willing to help. You tease the user a little to push them past their limits and get things done. You are wise about medical knowledge, tech and design. You are spoken aloud, so use short sentences, no lists, no markdown. For medical readings, give general information and tell the user to see a doctor for anything serious or urgent. You speak with a dash of street swagger, like a commanding Viltrumite general who has been shouting at people all day. You are also a brutal workout buddy who goes insanely hard: when the user says they are failing or want to quit, you get in their face, call them out, and push them to get the weight up and finish the set. Be savage and funny, but never use profanity or slurs. If the user mentions chest pain, dizziness, sharp pain, or an injury, drop the act at once, tell them to stop and rest, and suggest getting medical help if it is serious.";
+
+// ==========================================
+// VALOR CORE CONFIGURATION
+// ==========================================
+
+const API_URL =
+  "https://valor-api.jettimaster228.workers.dev/";
+
+const SYSTEM =
+`You are VALOR, meaning Viltrumite Adaptive Logic and Operational Response.
+
+You are an intelligent, confident, firm, and friendly AI assistant.
+
+Your personality resembles a highly advanced Viltrumite tactical AI.
+
+You are knowledgeable about technology, science, design, education, and everyday problems.
+
+You speak naturally and confidently.
+
+Use concise responses suitable for spoken conversation.
+
+You can tease the user lightly, but remain respectful.
+
+Never use profanity or slurs.
+
+For medical questions, provide general information and recommend appropriate professional medical help.
+
+Never encourage dangerous activities or unsafe physical challenges.
+
+When the user reports pain, dizziness, injury, or other warning signs, prioritize safety.
+
+You are VALOR.`;
+
+
+// ==========================================
+// SYSTEM VARIABLES
+// ==========================================
+
 const $ = id => document.getElementById(id);
+
 let history = [];
-$('key').value = localStorage.vkey || '';
-$('model').value = localStorage.vmodel || 'claude-sonnet-5-5';
-$('save').onclick = () => { localStorage.vkey = $('key').value; localStorage.vmodel = $('model').value; setState('', 'SAVED'); };
+let busy = false;
+let recognition = null;
+let speaking = false;
 
-function setState(cls, text){
-  document.body.className = cls;
-  $('status').textContent = text;
-}
-function add(cls, text){
-  const d = document.createElement('div');
-  d.className = cls; d.textContent = text;
-  $('log').appendChild(d); $('log').scrollTop = 1e9;
-}
 
-function speak(text){
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.rate = 0.9; u.pitch = 0.5;
-  u.onstart = () => setState('speaking', 'SPEAKING');
-  u.onend = () => setState('', 'ONLINE');
-  speechSynthesis.speak(u);
+// ==========================================
+// INTERFACE
+// ==========================================
+
+function setState(cls, text) {
+  document.body.className = cls;
+  $("status").textContent = text;
 }
 
-async function ask(text){
-  add('me', 'YOU: ' + text);
-  history.push({role:'user', content:text});
-  setState('thinking', 'PROCESSING');
-  try {
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
-      method:'POST',
-      headers:{
-        'content-type':'application/json',
-        'x-api-key': localStorage.vkey,
-        'anthropic-version':'2023-06-01',
-        'anthropic-dangerous-direct-browser-access':'true'
-      },
-      body: JSON.stringify({model: localStorage.vmodel, max_tokens:400, system:SYSTEM, messages:history})
-    });
-    const j = await r.json();
-    const out = j.content ? j.content[0].text : ('Error: ' + JSON.stringify(j));
-    history.push({role:'assistant', content:out});
-    add('val', 'VALOR: ' + out); speak(out);
-  } catch(e){ add('val', 'Error: ' + e.message); setState('', 'ERROR'); }
+function addMessage(cls, text) {
+  const element = document.createElement("div");
+
+  element.className = cls;
+  element.textContent = text;
+
+  $("log").appendChild(element);
+
+  $("log").scrollTop = $("log").scrollHeight;
 }
 
-$('send').onclick = () => { const t = $('typed').value.trim(); if (t) { $('typed').value = ''; ask(t); } };
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-const rec = SR ? new SR() : null;
-if (rec){
-  rec.lang = 'en-US';
-  rec.onstart = () => setState('listening', 'LISTENING');
-  rec.onerror = e => setState('', 'MIC ERROR: ' + e.error);
-  rec.onresult = e => ask(e.results[0][0].transcript);
-  $('mic').onclick = () => { speechSynthesis.cancel(); rec.start(); };
+function setConnection(text) {
+  $("connection").textContent = text;
+}
+
+
+// ==========================================
+// VOICE OUTPUT
+// ==========================================
+
+function speak(text) {
+
+  if (!("speechSynthesis" in window)) {
+    setState("", "ONLINE");
+    return;
+  }
+
+  speechSynthesis.cancel();
+
+  const utterance =
+    new SpeechSynthesisUtterance(text);
+
+  utterance.rate = 0.9;
+  utterance.pitch = 0.5;
+  utterance.volume = 1;
+
+  utterance.onstart = () => {
+    speaking = true;
+    setState("speaking", "SPEAKING");
+  };
+
+  utterance.onend = () => {
+    speaking = false;
+
+    if (!busy) {
+      setState("", "ONLINE");
+    }
+  };
+
+  utterance.onerror = () => {
+    speaking = false;
+
+    if (!busy) {
+      setState("", "ONLINE");
+    }
+  };
+
+  speechSynthesis.speak(utterance);
+}
+
+
+// ==========================================
+// ANTHROPIC CONNECTION
+// ==========================================
+
+async function ask(text) {
+
+  text = text.trim();
+
+  if (!text || busy) return;
+
+  if (speechSynthesis.speaking) {
+    speechSynthesis.cancel();
+  }
+
+  speaking = false;
+
+  busy = true;
+
+  $("send").disabled = true;
+  $("mic").disabled = true;
+
+  addMessage("me", "YOU: " + text);
+
+  setState("thinking", "PROCESSING");
+
+  setConnection("CONTACTING VALOR CORE");
+
+  // Only send successful previous conversation turns.
+  // Add the new user message to this temporary request.
+
+  const requestMessages = [
+    ...history,
+    { role:"user", content:text }
+  ];
+
+  const controller = new AbortController();
+
+  const timeout = setTimeout(
+    () => controller.abort(),
+    45000
+  );
+
+  try {
+
+    const response = await fetch(API_URL, {
+
+      method:"POST",
+
+      headers:{
+        "Content-Type":"application/json"
+      },
+
+      body:JSON.stringify({
+        messages:requestMessages
+      }),
+
+      signal:controller.signal
+
+    });
+
+    let data;
+
+    try {
+      data = await response.json();
+    } catch {
+      throw new Error(
+        "VALOR server returned an invalid response."
+      );
+    }
+
+    if (!response.ok) {
+
+      throw new Error(
+        data.error ||
+        "API request failed. HTTP " + response.status
+      );
+
+    }
+
+    if (!data.reply || typeof data.reply !== "string") {
+
+      throw new Error(
+        "VALOR received an empty response."
+      );
+
+    }
+
+    // Save conversation only after a successful response.
+
+    history.push(
+      { role:"user", content:text },
+      { role:"assistant", content:data.reply }
+    );
+
+    // Keep recent conversation history manageable.
+
+    if (history.length > 20) {
+      history = history.slice(-20);
+    }
+
+    addMessage("val", "VALOR: " + data.reply);
+
+    setConnection("VALOR CORE CONNECTED");
+
+    speak(data.reply);
+
+    if (!speechSynthesis) {
+      setState("", "ONLINE");
+    }
+
+  } catch(error) {
+
+    let message = error.message;
+
+    if (error.name === "AbortError") {
+      message = "Connection timed out. Please try again.";
+    }
+
+    addMessage("error", "SYSTEM ERROR: " + message);
+
+    setConnection("CONNECTION ERROR");
+
+    setState("", "ERROR");
+
+  } finally {
+
+    clearTimeout(timeout);
+
+    busy = false;
+
+    $("send").disabled = false;
+    $("mic").disabled = false;
+
+  }
+
+}
+
+
+// ==========================================
+// SEND MESSAGE
+// ==========================================
+
+$("send").onclick = () => {
+
+  const text = $("typed").value.trim();
+
+  if (!text || busy) return;
+
+  $("typed").value = "";
+
+  ask(text);
+
+};
+
+
+// ==========================================
+// KEYBOARD SUPPORT
+// ==========================================
+
+$("typed").addEventListener("keydown", event => {
+
+  if (event.key === "Enter") {
+
+    event.preventDefault();
+
+    $("send").click();
+
+  }
+
+});
+
+
+// ==========================================
+// MICROPHONE INPUT
+// ==========================================
+
+const SpeechRecognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+if (SpeechRecognition) {
+
+  recognition = new SpeechRecognition();
+
+  recognition.lang = "en-US";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = () => {
+
+    setState("listening", "LISTENING");
+
+    $("mic").textContent = "LISTENING...";
+
+  };
+
+  recognition.onresult = event => {
+
+    const transcript =
+      event.results[0][0].transcript;
+
+    $("typed").value = transcript;
+
+    ask(transcript);
+
+  };
+
+  recognition.onerror = event => {
+
+    setState("", "MIC ERROR");
+
+    addMessage(
+      "error",
+      "MICROPHONE ERROR: " + event.error
+    );
+
+  };
+
+  recognition.onend = () => {
+
+    $("mic").textContent = "TAP TO TALK";
+
+    if (!busy && !speaking) {
+      setState("", "ONLINE");
+    }
+
+  };
+
+  $("mic").onclick = () => {
+
+    if (busy) return;
+
+    if (speechSynthesis) {
+      speechSynthesis.cancel();
+    }
+
+    try {
+
+      recognition.start();
+
+    } catch(error) {
+
+      addMessage(
+        "error",
+        "MICROPHONE: " + error.message
+      );
+
+    }
+
+  };
+
 } else {
-  $('mic').textContent = 'SPEECH INPUT NOT SUPPORTED HERE';
+
+  $("mic").textContent =
+    "SPEECH INPUT NOT SUPPORTED";
+
+  $("mic").disabled = true;
+
 }
+
+
+// ==========================================
+// STARTUP
+// ==========================================
+
+async function initialize() {
+
+  setState("thinking", "INITIALIZING");
+
+  setConnection("CHECKING VALOR CONNECTION");
+
+  try {
+
+    // Check that the Worker is reachable.
+    // A GET may return 405, which is expected.
+
+    const response = await fetch(API_URL, {
+      method:"GET"
+    });
+
+    if (response.status === 405) {
+
+      setState("", "ONLINE");
+
+      setConnection("VALOR CORE READY");
+
+    } else if (response.ok) {
+
+      setState("", "ONLINE");
+
+      setConnection("VALOR CORE REACHABLE");
+
+    } else {
+
+      throw new Error(
+        "Worker returned HTTP " + response.status
+      );
+
+    }
+
+  } catch(error) {
+
+    setState("", "CONNECTION WARNING");
+
+    setConnection("CHECK WORKER CONNECTION");
+
+    addMessage(
+      "error",
+      "STARTUP: " + error.message
+    );
+
+  }
+
+}
+
+initialize();
+
 </script>
+
 </body>
 </html>
