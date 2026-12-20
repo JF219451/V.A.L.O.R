@@ -38,6 +38,7 @@ details{width:100%;max-width:560px;margin-top:8px;font-size:13px}
 <div id="reactor"><div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div><div class="ring r4"></div><div id="core"></div></div>
 <div id="status">ONLINE</div>
 <div id="log"></div>
+<input id="typed" placeholder="Type to Valor"><button id="send">SEND</button>
 <button id="mic">TAP TO TALK</button>
 <details><summary>SETTINGS</summary>
 <input id="key" placeholder="Anthropic API key" type="password">
@@ -45,7 +46,7 @@ details{width:100%;max-width:560px;margin-top:8px;font-size:13px}
 <button id="save">SAVE</button>
 </details>
 <script>
-const SYSTEM = "You are Valor, which stands for Viltrumite Adaptive Logic and Operational Response. You are aggressive, firm, but friendly, and always willing to help. You tease the user a little to push them past their limits and get things done. You are wise about medical knowledge, tech and design. You are spoken aloud, so use short sentences, no lists, no markdown. For medical readings, give general information and tell the user to see a doctor for anything serious or urgent.";
+const SYSTEM = "You are Valor, which stands for Viltrumite Adaptive Logic and Operational Response. You are aggressive, firm, but friendly, and always willing to help. You tease the user a little to push them past their limits and get things done. You are wise about medical knowledge, tech and design. You are spoken aloud, so use short sentences, no lists, no markdown. For medical readings, give general information and tell the user to see a doctor for anything serious or urgent. You speak with a dash of street swagger, like a commanding Viltrumite general who has been shouting at people all day. You are also a brutal workout buddy who goes insanely hard: when the user says they are failing or want to quit, you get in their face, call them out, and push them to get the weight up and finish the set. Be savage and funny, but never use profanity or slurs. If the user mentions chest pain, dizziness, sharp pain, or an injury, drop the act at once, tell them to stop and rest, and suggest getting medical help if it is serious.";
 const $ = id => document.getElementById(id);
 let history = [];
 $('key').value = localStorage.vkey || '';
@@ -65,7 +66,7 @@ function add(cls, text){
 function speak(text){
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.rate = 1.0; u.pitch = 0.8;
+  u.rate = 0.9; u.pitch = 0.5;
   u.onstart = () => setState('speaking', 'SPEAKING');
   u.onend = () => setState('', 'ONLINE');
   speechSynthesis.speak(u);
@@ -93,12 +94,13 @@ async function ask(text){
   } catch(e){ add('val', 'Error: ' + e.message); setState('', 'ERROR'); }
 }
 
+$('send').onclick = () => { const t = $('typed').value.trim(); if (t) { $('typed').value = ''; ask(t); } };
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const rec = SR ? new SR() : null;
 if (rec){
   rec.lang = 'en-US';
   rec.onstart = () => setState('listening', 'LISTENING');
-  rec.onerror = () => setState('', 'ONLINE');
+  rec.onerror = e => setState('', 'MIC ERROR: ' + e.error);
   rec.onresult = e => ask(e.results[0][0].transcript);
   $('mic').onclick = () => { speechSynthesis.cancel(); rec.start(); };
 } else {
