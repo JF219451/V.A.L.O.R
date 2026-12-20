@@ -1,35 +1,61 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Valor</title>
 <style>
-body{background:#0b0b12;color:#eee;font-family:-apple-system,sans-serif;margin:0;padding:16px}
-#log{height:60vh;overflow:auto;border:1px solid #333;border-radius:8px;padding:10px}
-.me{color:#8ab4ff;margin:8px 0}.val{color:#ffb86b;margin:8px 0}
-button,input{font-size:18px;padding:12px;margin:6px 0;border-radius:8px;border:0}
-button{background:#e5484d;color:#fff;width:100%}
-input{width:100%;box-sizing:border-box}
+:root{--r:#ff2a2a;--d:#7a0f0f}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 38%,#2a0505 0%,#0a0000 55%,#000 100%);color:#ffb3b3;font-family:"Courier New",monospace;display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top) 16px 16px}
+h1{letter-spacing:14px;font-weight:300;margin:22px 0 0 14px;color:var(--r);text-shadow:0 0 18px var(--r)}
+#sub{font-size:11px;letter-spacing:3px;color:var(--d);margin:4px 0 0}
+#reactor{position:relative;width:240px;height:240px;margin:26px 0 8px}
+.ring{position:absolute;border-radius:50%;border:2px solid var(--r);box-shadow:0 0 14px var(--r),inset 0 0 14px var(--r)}
+.r1{inset:0;border-style:dashed;animation:spin 18s linear infinite}
+.r2{inset:22px;border-width:4px;border-color:#a31515;animation:spin 12s linear infinite reverse}
+.r3{inset:48px;border-style:dotted;animation:spin 8s linear infinite}
+.r4{inset:74px;border-width:3px;animation:spin 5s linear infinite reverse}
+#core{position:absolute;inset:98px;border-radius:50%;background:radial-gradient(circle,#fff 0%,#ff6a6a 35%,var(--r) 70%);box-shadow:0 0 40px 10px var(--r);animation:pulse 3s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{transform:scale(.88);opacity:.8}}
+body.listening #core{animation-duration:.7s}
+body.speaking #core{animation-duration:.35s;box-shadow:0 0 70px 24px var(--r)}
+body.thinking .r1,body.thinking .r3{animation-duration:2s}
+#status{letter-spacing:4px;font-size:13px;color:var(--r);height:18px}
+#log{width:100%;max-width:560px;flex:1;max-height:26vh;overflow:auto;margin-top:12px;padding:10px;border-top:1px solid var(--d);border-bottom:1px solid var(--d);font-size:14px}
+.me{color:#ff9a9a;margin:6px 0}.val{color:#fff;margin:6px 0;text-shadow:0 0 6px var(--r)}
+button,input{font:inherit;font-size:16px;padding:14px;border-radius:6px;border:1px solid var(--r);background:#1a0000;color:#ffb3b3;width:100%;max-width:560px;margin-top:10px}
+#mic{background:var(--r);color:#000;letter-spacing:4px;font-weight:bold;box-shadow:0 0 20px var(--r)}
+details{width:100%;max-width:560px;margin-top:8px;font-size:13px}
 </style>
 </head>
 <body>
-<h2>VALOR</h2>
+<h1>VALOR</h1>
+<p id="sub">VILTRUMITE ADAPTIVE LOGIC AND OPERATIONAL RESPONSE</p>
+<div id="reactor"><div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div><div class="ring r4"></div><div id="core"></div></div>
+<div id="status">ONLINE</div>
 <div id="log"></div>
-<button id="mic">Tap and talk</button>
-<details><summary>Settings</summary>
+<button id="mic">TAP TO TALK</button>
+<details><summary>SETTINGS</summary>
 <input id="key" placeholder="Anthropic API key" type="password">
 <input id="model" placeholder="Model name">
-<button id="save">Save</button>
+<button id="save">SAVE</button>
 </details>
 <script>
 const SYSTEM = "You are Valor, which stands for Viltrumite Adaptive Logic and Operational Response. You are aggressive, firm, but friendly, and always willing to help. You tease the user a little to push them past their limits and get things done. You are wise about medical knowledge, tech and design. You are spoken aloud, so use short sentences, no lists, no markdown. For medical readings, give general information and tell the user to see a doctor for anything serious or urgent.";
 const $ = id => document.getElementById(id);
 let history = [];
 $('key').value = localStorage.vkey || '';
-$('model').value = localStorage.vmodel || '';
-$('save').onclick = () => { localStorage.vkey = $('key').value; localStorage.vmodel = $('model').value; };
+$('model').value = localStorage.vmodel || 'claude-sonnet-5-5';
+$('save').onclick = () => { localStorage.vkey = $('key').value; localStorage.vmodel = $('model').value; setState('', 'SAVED'); };
 
+function setState(cls, text){
+  document.body.className = cls;
+  $('status').textContent = text;
+}
 function add(cls, text){
   const d = document.createElement('div');
   d.className = cls; d.textContent = text;
@@ -40,12 +66,15 @@ function speak(text){
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.rate = 1.0; u.pitch = 0.8;
+  u.onstart = () => setState('speaking', 'SPEAKING');
+  u.onend = () => setState('', 'ONLINE');
   speechSynthesis.speak(u);
 }
 
 async function ask(text){
-  add('me', text);
+  add('me', 'YOU: ' + text);
   history.push({role:'user', content:text});
+  setState('thinking', 'PROCESSING');
   try {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method:'POST',
@@ -60,18 +89,20 @@ async function ask(text){
     const j = await r.json();
     const out = j.content ? j.content[0].text : ('Error: ' + JSON.stringify(j));
     history.push({role:'assistant', content:out});
-    add('val', out); speak(out);
-  } catch(e){ add('val', 'Error: ' + e.message); }
+    add('val', 'VALOR: ' + out); speak(out);
+  } catch(e){ add('val', 'Error: ' + e.message); setState('', 'ERROR'); }
 }
 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const rec = SR ? new SR() : null;
 if (rec){
   rec.lang = 'en-US';
+  rec.onstart = () => setState('listening', 'LISTENING');
+  rec.onerror = () => setState('', 'ONLINE');
   rec.onresult = e => ask(e.results[0][0].transcript);
   $('mic').onclick = () => { speechSynthesis.cancel(); rec.start(); };
 } else {
-  $('mic').textContent = 'Speech input not supported here';
+  $('mic').textContent = 'SPEECH INPUT NOT SUPPORTED HERE';
 }
 </script>
 </body>
