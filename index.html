@@ -55,6 +55,13 @@ body.thinking .r1,body.thinking .r3{animation-duration:2s}
 .me{color:#ff8585}.val{color:#fff;text-shadow:0 0 5px var(--r)}.error{color:#ff5555}
 #visual{min-height:60px;overflow:hidden;color:#ddd;font-size:12px}
 #visual a{color:#ff7777;display:block;margin-top:8px}
+.flow{display:flex;flex-direction:column;align-items:center}
+.node{opacity:0;width:100%;border:1px solid var(--r);border-radius:6px;padding:10px;text-align:center;background:rgba(60,0,0,.5);box-shadow:0 0 12px rgba(255,42,42,.4);animation:appear .5s forwards}
+.node small{display:block;color:#8c5555;font-size:9px;letter-spacing:2px;margin-bottom:3px}
+.node span{color:#fff;font-size:13px}
+.conn{opacity:0;width:2px;height:24px;background:repeating-linear-gradient(var(--r) 0 4px,transparent 4px 8px);background-size:2px 8px;animation:appear .4s forwards,flowdown .6s linear infinite}
+@keyframes appear{to{opacity:1}}
+@keyframes flowdown{to{background-position:0 8px}}
 input,button,select{font:inherit;font-size:14px;border:1px solid var(--r);background:#160000;color:#ffb3b3;border-radius:5px;padding:13px}
 input[type=text]{width:100%;min-width:0;margin-bottom:8px}
 input[type=range]{width:100%;padding:6px 0;margin-bottom:8px}
@@ -223,7 +230,25 @@ function stopSpeech(){
 }
 
 /* ---------- VISUAL MARKERS ---------- */
+function renderDiagram(text){
+  const m = text.match(/DIAGRAM:\s*([^\n]+)/i);
+  if (!m) return;
+  const steps = m[1].split("|").map(s => s.trim()).filter(Boolean).slice(0, 6);
+  if (steps.length < 2) return;
+  const v = $("visual"); v.replaceChildren();
+  const wrap = document.createElement("div"); wrap.className = "flow";
+  steps.forEach((s, i) => {
+    if (i > 0){ const c = document.createElement("div"); c.className = "conn"; c.style.animationDelay = (i * 0.6 - 0.3) + "s"; wrap.appendChild(c); }
+    const n = document.createElement("div"); n.className = "node"; n.style.animationDelay = (i * 0.6) + "s";
+    const num = document.createElement("small"); num.textContent = "STEP " + (i + 1);
+    const t = document.createElement("span"); t.textContent = s;
+    n.append(num, t); wrap.appendChild(n);
+  });
+  v.appendChild(wrap);
+  v.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
 function renderVisuals(text){
+  renderDiagram(text);
   const img = text.match(/\[IMAGE:\s*([^\]]+)\]/i);
   const vid = text.match(/\[VIDEO:\s*([^\]]+)\]/i);
   if (!img && !vid) return;
@@ -250,7 +275,8 @@ async function ask(text){
   addMessage("me", "YOU: " + text);
   setState("thinking", "PROCESSING COMMAND");
   updateConnection("CONTACTING CORE");
-  const messages = [...history, {role:"user", content:text}];
+  const note = "\n\n[Display note, never read aloud: when a step by step visual would help explain something, end your reply with one last line in this exact form: DIAGRAM: step one | step two | step three. Use 3 to 6 steps, each under 6 words. Skip it for small talk.]";
+  const messages = [...history, {role:"user", content:text + note}];
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 45000);
   try {
@@ -263,7 +289,7 @@ async function ask(text){
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Request failed: " + response.status);
     if (typeof data.reply !== "string" || !data.reply.trim()) throw new Error("Empty response from VALOR.");
-    const clean = data.reply.replace(/\[(IMAGE|VIDEO):[^\]]*\]/gi, "").trim();
+    const clean = data.reply.replace(/\[(IMAGE|VIDEO):[^\]]*\]/gi, "").replace(/^\s*DIAGRAM:.*$/gim, "").trim();
     history.push({role:"user", content:text}, {role:"assistant", content:data.reply});
     if (history.length > 20) history = history.slice(-20);
     addMessage("val", "VALOR: " + clean);
@@ -271,7 +297,7 @@ async function ask(text){
     updateConnection("CONNECTED");
     $("aiState").textContent = "ONLINE"; $("operationState").textContent = "READY";
     busy = false;
-    speak(clean);
+    setTimeout(() => { try { speechSynthesis.cancel(); speechSynthesis.resume(); } catch (err) {} speak(clean); }, 500);
     if (!speaking) setState("", "ONLINE");
   } catch (error) {
     addMessage("error", "SYSTEM ERROR: " + (error.name === "AbortError" ? "Connection timed out." : error.message));
@@ -302,7 +328,7 @@ if (SR){
   recognition = new SR();
   recognition.lang = "en-US"; recognition.continuous = false; recognition.interimResults = false;
   recognition.onstart = () => { $("micState").textContent = "LISTENING"; $("mic").textContent = "LISTENING..."; setState("listening", "LISTENING"); };
-  recognition.onresult = e => { const t = e.results[0][0].transcript; $("typed").value = ""; ask(t); };
+  recognition.onresult = e => { const t = e.results[0][0].transcript; $("typed").value = ""; try { recognition.stop(); } catch (err) {} setTimeout(() => ask(t), 700); };
   recognition.onerror = e => { $("micState").textContent = "ERROR"; addMessage("error", "MICROPHONE: " + e.error); };
   recognition.onend = () => {
     $("mic").textContent = "ACTIVATE MICROPHONE";
