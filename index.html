@@ -2,57 +2,85 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#080000">
-<title>VALOR</title>
+<title>VALOR // COMMAND INTERFACE</title>
 
 <style>
 :root {
   --r:#ff2a2a;
   --d:#7a0f0f;
   --bg:#080000;
+  --panel:rgba(35,0,0,.55);
+  --line:rgba(255,42,42,.35);
+  --white:#fff;
 }
 
-* { box-sizing:border-box; }
+* {box-sizing:border-box}
 
 body {
   margin:0;
   min-height:100vh;
   min-height:100dvh;
-  background:radial-gradient(circle at 50% 38%,#2a0505 0%,#0a0000 55%,#000 100%);
+  padding:env(safe-area-inset-top) 15px env(safe-area-inset-bottom);
+  background:radial-gradient(circle at 50% 25%,#290505,#090000 60%,#000);
   color:#ffb3b3;
   font-family:"Courier New",monospace;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  padding:env(safe-area-inset-top) 16px 16px;
+}
+
+header {
+  text-align:center;
+  padding:17px 0 8px;
 }
 
 h1 {
-  letter-spacing:14px;
-  font-weight:300;
-  margin:22px 0 0 14px;
+  margin:0;
   color:var(--r);
-  text-shadow:0 0 18px var(--r);
+  font-size:34px;
+  font-weight:300;
+  letter-spacing:13px;
+  text-shadow:0 0 20px var(--r);
 }
 
-#sub {
-  font-size:11px;
+.subtitle {
+  font-size:9px;
   letter-spacing:2px;
   color:var(--d);
-  margin:4px 0 0;
-  text-align:center;
+  margin-top:6px;
+}
+
+#topStatus {
+  display:flex;
+  justify-content:center;
+  gap:15px;
+  flex-wrap:wrap;
+  margin-top:14px;
+  font-size:10px;
+  letter-spacing:2px;
+  color:#999;
+}
+
+.online {color:#ff4545}
+
+main {
+  max-width:850px;
+  margin:auto;
+}
+
+.reactorSection {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
 }
 
 #reactor {
   position:relative;
-  width:240px;
-  height:240px;
-  margin:26px 0 8px;
-  flex-shrink:0;
+  width:225px;
+  height:225px;
+  margin:18px 0 4px;
 }
 
 .ring {
@@ -62,669 +90,433 @@ h1 {
   box-shadow:0 0 14px var(--r),inset 0 0 14px var(--r);
 }
 
-.r1 {
-  inset:0;
-  border-style:dashed;
-  animation:spin 18s linear infinite;
-}
-
-.r2 {
-  inset:22px;
-  border-width:4px;
-  border-color:#a31515;
-  animation:spin 12s linear infinite reverse;
-}
-
-.r3 {
-  inset:48px;
-  border-style:dotted;
-  animation:spin 8s linear infinite;
-}
-
-.r4 {
-  inset:74px;
-  border-width:3px;
-  animation:spin 5s linear infinite reverse;
-}
+.r1 {inset:0;border-style:dashed;animation:spin 18s linear infinite}
+.r2 {inset:22px;border-width:4px;border-color:#a31515;animation:spin 12s linear infinite reverse}
+.r3 {inset:48px;border-style:dotted;animation:spin 8s linear infinite}
+.r4 {inset:74px;border-width:3px;animation:spin 5s linear infinite reverse}
 
 #core {
   position:absolute;
   inset:98px;
   border-radius:50%;
-  background:radial-gradient(circle,#fff 0%,#ff6a6a 35%,var(--r) 70%);
+  background:radial-gradient(circle,#fff,#ff6a6a 35%,var(--r) 70%);
   box-shadow:0 0 40px 10px var(--r);
   animation:pulse 3s ease-in-out infinite;
 }
 
-@keyframes spin {
-  to { transform:rotate(360deg); }
-}
+@keyframes spin {to{transform:rotate(360deg)}}
+@keyframes pulse {50%{transform:scale(.88);opacity:.8}}
 
-@keyframes pulse {
-  50% { transform:scale(.88); opacity:.8; }
-}
-
-body.listening #core { animation-duration:.7s; }
-
-body.speaking #core {
-  animation-duration:.35s;
-  box-shadow:0 0 70px 24px var(--r);
-}
-
-body.thinking .r1,
-body.thinking .r3 {
-  animation-duration:2s;
-}
+body.listening #core {animation-duration:.6s}
+body.speaking #core {animation-duration:.3s;box-shadow:0 0 75px 25px var(--r)}
+body.thinking .r1,body.thinking .r3 {animation-duration:2s}
 
 #status {
-  letter-spacing:4px;
   font-size:13px;
+  letter-spacing:5px;
   color:var(--r);
-  min-height:18px;
   text-align:center;
+  min-height:20px;
+  margin-bottom:15px;
+}
+
+.panel {
+  border:1px solid var(--line);
+  background:var(--panel);
+  box-shadow:0 0 18px rgba(255,0,0,.07);
+  border-radius:7px;
+  padding:14px;
+  margin:10px 0;
+}
+
+.panelTitle {
+  color:var(--r);
+  font-size:11px;
+  letter-spacing:3px;
+  margin-bottom:12px;
+}
+
+.systemGrid {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:9px;
+}
+
+.systemCell {
+  padding:11px;
+  background:rgba(0,0,0,.4);
+  border:1px solid rgba(255,42,42,.18);
+  min-width:0;
+}
+
+.systemCell small {
+  display:block;
+  color:#8c5555;
+  font-size:9px;
+  letter-spacing:2px;
+  margin-bottom:6px;
+}
+
+.systemCell strong {
+  font-size:12px;
+  color:#ff8585;
 }
 
 #log {
-  width:100%;
-  max-width:560px;
-  flex:1;
-  min-height:100px;
-  max-height:26vh;
+  min-height:90px;
+  max-height:230px;
   overflow-y:auto;
-  margin-top:12px;
-  padding:10px;
-  border-top:1px solid var(--d);
-  border-bottom:1px solid var(--d);
-  font-size:14px;
+  font-size:13px;
 }
 
-.me {
-  color:#ff9a9a;
-  margin:8px 0;
-  overflow-wrap:anywhere;
-}
-
-.val {
-  color:#fff;
-  margin:8px 0;
-  text-shadow:0 0 6px var(--r);
+.message {
+  margin:10px 0;
   white-space:pre-wrap;
   overflow-wrap:anywhere;
 }
 
-.error {
-  color:#ff7777;
-  margin:8px 0;
-  overflow-wrap:anywhere;
+.me {color:#ff8585}
+.val {color:white;text-shadow:0 0 5px var(--r)}
+.error {color:#ff5555}
+
+#visual {
+  min-height:80px;
+  overflow:hidden;
+  color:#ddd;
+  font-size:12px;
 }
 
-button,input {
-  font:inherit;
-  font-size:16px;
-  padding:14px;
-  border-radius:6px;
-  border:1px solid var(--r);
-  background:#1a0000;
-  color:#ffb3b3;
-  width:100%;
-  max-width:560px;
+#visual img {
+  max-width:100%;
+  border-radius:5px;
   margin-top:10px;
 }
 
-input:focus {
-  outline:1px solid #ff7777;
+#visual a {color:#ff7777}
+
+input,button,select {
+  font:inherit;
+  font-size:14px;
+  border:1px solid var(--r);
+  background:#160000;
+  color:#ffb3b3;
+  border-radius:5px;
+  padding:13px;
+}
+
+input {
+  width:100%;
+  min-width:0;
+  margin-bottom:8px;
 }
 
 button {
   cursor:pointer;
+  letter-spacing:1px;
 }
 
-button:disabled {
-  opacity:.5;
-  cursor:not-allowed;
-}
+button:disabled {opacity:.4}
 
-#mic {
+button:active {background:#470000}
+
+button.primary {
   background:var(--r);
   color:#000;
-  letter-spacing:4px;
   font-weight:bold;
-  box-shadow:0 0 20px var(--r);
+  box-shadow:0 0 12px var(--r);
 }
 
-#mute {
-  letter-spacing:3px;
+button.secondary {background:#270000}
+
+.controls {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:8px;
 }
 
-#stop {
-  letter-spacing:2px;
+.controls button {width:100%}
+
+#send {width:100%;margin-bottom:8px}
+
+#mic {width:100%;margin-top:8px}
+
+.quickGrid {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:8px;
 }
 
-#connection {
-  font-size:10px;
-  letter-spacing:2px;
-  color:#777;
-  margin-top:10px;
-  text-align:center;
+.quickGrid button {
+  font-size:11px;
+  min-height:43px;
+}
+
+#voiceSelect {
+  width:100%;
+  margin:10px 0;
 }
 
 #footer {
+  text-align:center;
+  padding:20px 0;
   font-size:9px;
   color:#551010;
   letter-spacing:2px;
-  margin-top:14px;
-  text-align:center;
 }
 
-/* VISUAL DEMONSTRATIONS */
-
-#visuals {
-  width:100%;
-  max-width:560px;
-  margin-top:14px;
-}
-
-.visual-card {
-  border:1px solid var(--d);
-  background:#100000;
-  padding:12px;
-  margin-top:12px;
-  border-radius:6px;
-  color:#ffb3b3;
-  font-size:13px;
-  overflow-wrap:anywhere;
-}
-
-.visual-card img {
-  display:block;
-  width:100%;
-  max-height:350px;
-  object-fit:contain;
-  margin-top:10px;
-  background:#050000;
-}
-
-.visual-card a {
-  color:#ff7777;
-  display:inline-block;
-  margin-top:9px;
-}
-
-.visual-card video {
-  width:100%;
-  margin-top:10px;
-}
-
-.visual-card svg {
-  max-width:100%;
-  height:auto;
-}
-
-.visual-title {
-  color:var(--r);
-  letter-spacing:2px;
-  margin-bottom:8px;
-}
-
-.visual-note {
-  color:#997777;
-  font-size:11px;
-}
-
-#visual-heading {
-  color:var(--r);
-  font-size:11px;
-  letter-spacing:3px;
-  margin-top:18px;
-  text-align:center;
-}
-
-@media(max-height:700px) {
-  #reactor {
-    transform:scale(.8);
-    margin:-5px 0;
-  }
+@media(min-width:650px) {
+  .systemGrid {grid-template-columns:repeat(4,1fr)}
+  #reactor {width:240px;height:240px}
+  #core {inset:105px}
 }
 </style>
-
-<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
 </head>
 
 <body>
 
-<h1>VALOR</h1>
+<header>
+  <h1>VALOR</h1>
+  <div class="subtitle">
+    VILTRUMITE ADAPTIVE LOGIC AND OPERATIONAL RESPONSE
+  </div>
 
-<p id="sub">
-VILTRUMITE ADAPTIVE LOGIC AND OPERATIONAL RESPONSE
-</p>
+  <div id="topStatus">
+    <span id="connection">CORE: CONNECTING</span>
+    <span id="voiceStatus">VOICE: READY</span>
+    <span id="mode">MODE: COMMAND</span>
+  </div>
+</header>
 
-<div id="reactor">
-  <div class="ring r1"></div>
-  <div class="ring r2"></div>
-  <div class="ring r3"></div>
-  <div class="ring r4"></div>
-  <div id="core"></div>
-</div>
+<main>
 
-<div id="status">INITIALIZING</div>
+<section class="reactorSection">
 
-<div id="log" aria-live="polite"></div>
+  <div id="reactor">
+    <div class="ring r1"></div>
+    <div class="ring r2"></div>
+    <div class="ring r3"></div>
+    <div class="ring r4"></div>
+    <div id="core"></div>
+  </div>
 
-<input
-  id="typed"
-  placeholder="Speak to Valor..."
-  autocomplete="off"
->
+  <div id="status">INITIALIZING</div>
 
-<button id="send">SEND</button>
+</section>
 
-<button id="mic">TAP TO TALK</button>
+<section class="panel">
+  <div class="panelTitle">SYSTEM DIAGNOSTICS</div>
 
-<button id="mute">VOICE: ON</button>
+  <div class="systemGrid">
+    <div class="systemCell">
+      <small>INTELLIGENCE</small>
+      <strong id="aiState">STANDBY</strong>
+    </div>
+    <div class="systemCell">
+      <small>VOICE ENGINE</small>
+      <strong id="voiceState">STANDBY</strong>
+    </div>
+    <div class="systemCell">
+      <small>MICROPHONE</small>
+      <strong id="micState">STANDBY</strong>
+    </div>
+    <div class="systemCell">
+      <small>OPERATIONS</small>
+      <strong id="operationState">READY</strong>
+    </div>
+  </div>
+</section>
 
-<button id="stop">STOP SPEECH</button>
+<section class="panel">
+  <div class="panelTitle">COMMAND INTERFACE</div>
 
-<div id="connection">CONNECTING TO VALOR CORE</div>
+  <div id="log" aria-live="polite">
+    <div class="message val">
+      VALOR: Systems initialized. Awaiting your command.
+    </div>
+  </div>
 
-<div id="visual-heading">VISUAL INTELLIGENCE SYSTEM</div>
+  <input
+    id="typed"
+    placeholder="Enter command..."
+    autocomplete="off"
+  >
 
-<div id="visuals"></div>
+  <button class="primary" id="send">EXECUTE COMMAND</button>
+  <button class="primary" id="mic">ACTIVATE MICROPHONE</button>
+</section>
+
+<section class="panel">
+  <div class="panelTitle">VOICE CONTROL</div>
+
+  <div class="controls">
+    <button id="unmute" class="secondary">UNMUTE</button>
+    <button id="mute" class="secondary">MUTE</button>
+    <button id="stop" class="secondary">STOP SPEAKING</button>
+    <button id="testVoice" class="secondary">TEST VOICE</button>
+  </div>
+
+  <select id="voiceSelect">
+    <option value="">SYSTEM DEFAULT VOICE</option>
+  </select>
+
+  <div class="systemCell">
+    <small>SPEECH SPEED</small>
+    <input id="speed" type="range" min="0.75" max="1.05" step="0.05" value="0.85">
+    <small>VOICE PITCH</small>
+    <input id="pitch" type="range" min="0.5" max="1" step="0.05" value="0.7">
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panelTitle">QUICK OPERATIONS</div>
+
+  <div class="quickGrid">
+    <button data-command="Give me a system status report.">SYSTEM STATUS</button>
+    <button data-command="Explain a technical concept with a diagram.">TECHNICAL ANALYSIS</button>
+    <button data-command="Help me research a subject.">RESEARCH</button>
+    <button data-command="Help me troubleshoot a technical problem.">DIAGNOSTICS</button>
+    <button data-command="Help me plan my tasks.">TASK PLANNING</button>
+    <button data-command="Explain a motorcycle engine.">MOTORCYCLES</button>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panelTitle">VISUAL DISPLAY</div>
+  <div id="visual">
+    VISUAL SYSTEM STANDBY.
+    Visual content can be displayed when connected to a supported source.
+  </div>
+</section>
 
 <div id="footer">
-  VILTRUMITE SYSTEMS // AUTHORIZED CONNECTION
+  VALOR COMMAND SYSTEM // AUTHORIZED CONNECTION
 </div>
+
+</main>
 
 <script>
 
 // ==========================================
-// VALOR CORE CONFIGURATION
+// CORE CONFIGURATION
 // ==========================================
 
 const API_URL =
-  "https://valor-api.jettimaster228.workers.dev/";
-
-
-// ==========================================
-// SYSTEM VARIABLES
-// ==========================================
+"https://valor-api.jettimaster228.workers.dev/";
 
 const $ = id => document.getElementById(id);
 
 let history = [];
 let busy = false;
-let recognition = null;
+let muted = false;
 let speaking = false;
-
-let muted =
-  localStorage.getItem("valorMuted") === "true";
-
-
-// ==========================================
-// VISUAL ENGINE CONFIGURATION
-// ==========================================
-
-if (window.mermaid) {
-  mermaid.initialize({
-    startOnLoad:false,
-    securityLevel:"strict",
-    theme:"dark",
-    themeVariables:{
-      primaryColor:"#250000",
-      primaryTextColor:"#ffffff",
-      primaryBorderColor:"#ff2a2a",
-      lineColor:"#ff5555",
-      secondaryColor:"#180000",
-      tertiaryColor:"#080000"
-    }
-  });
-}
-
+let recognition = null;
 
 // ==========================================
 // INTERFACE
 // ==========================================
 
-function setState(cls, text) {
-  document.body.className = cls;
-  $("status").textContent = text;
+function setState(state,label) {
+  document.body.className = state;
+  $("status").textContent = label;
 }
 
-function addMessage(cls, text) {
-  const element = document.createElement("div");
-
-  element.className = cls;
-  element.textContent = text;
-
-  $("log").appendChild(element);
-
+function addMessage(type,text) {
+  const el = document.createElement("div");
+  el.className = "message " + type;
+  el.textContent = text;
+  $("log").appendChild(el);
   $("log").scrollTop = $("log").scrollHeight;
 }
 
-function setConnection(text) {
-  $("connection").textContent = text;
+function updateConnection(text) {
+  $("connection").textContent = "CORE: " + text;
 }
 
-
-// ==========================================
-// VOICE CONTROLS
-// ==========================================
-
-function updateMuteButton() {
-  $("mute").textContent =
-    muted ? "VOICE: OFF" : "VOICE: ON";
-}
-
-updateMuteButton();
-
-$("mute").onclick = () => {
-
-  muted = !muted;
-
-  localStorage.setItem(
-    "valorMuted",
-    String(muted)
-  );
-
-  if (muted && "speechSynthesis" in window) {
-    speechSynthesis.cancel();
-    speaking = false;
-    setState("", "VOICE MUTED");
-  }
-
-  updateMuteButton();
-};
-
-$("stop").onclick = () => {
-
+function stopSpeech() {
   if ("speechSynthesis" in window) {
     speechSynthesis.cancel();
   }
-
   speaking = false;
-  setState("", "SPEECH STOPPED");
-
-};
-
+  $("voiceState").textContent = "STOPPED";
+  $("voiceStatus").textContent = "VOICE: STOPPED";
+  if (!busy) setState("","ONLINE");
+}
 
 // ==========================================
-// VOICE OUTPUT
+// VOICE ENGINE
 // ==========================================
+
+function loadVoices() {
+  if (!("speechSynthesis" in window)) return;
+
+  const voices = speechSynthesis.getVoices();
+  const select = $("voiceSelect");
+  const previous = select.value;
+
+  select.innerHTML = '<option value="">SYSTEM DEFAULT VOICE</option>';
+
+  voices.forEach((voice,index) => {
+    const option = document.createElement("option");
+    option.value = String(index);
+    option.textContent = voice.name + " (" + voice.lang + ")";
+    select.appendChild(option);
+  });
+
+  if (previous !== "") select.value = previous;
+}
+
+if ("speechSynthesis" in window) {
+  loadVoices();
+  speechSynthesis.onvoiceschanged = loadVoices;
+}
 
 function speak(text) {
-
   if (muted || !("speechSynthesis" in window)) {
+    $("voiceState").textContent = muted ? "MUTED" : "UNAVAILABLE";
     return;
   }
 
   speechSynthesis.cancel();
 
-  const utterance =
-    new SpeechSynthesisUtterance(text);
+  const utterance = new SpeechSynthesisUtterance(text);
 
-  utterance.rate = 0.9;
-  utterance.pitch = 0.5;
+  utterance.rate = Number($("speed").value);
+  utterance.pitch = Number($("pitch").value);
   utterance.volume = 1;
+
+  const selected = $("voiceSelect").value;
+  const voices = speechSynthesis.getVoices();
+
+  if (selected !== "" && voices[Number(selected)]) {
+    utterance.voice = voices[Number(selected)];
+  }
 
   utterance.onstart = () => {
     speaking = true;
-    setState("speaking", "SPEAKING");
+    $("voiceState").textContent = "SPEAKING";
+    $("voiceStatus").textContent = "VOICE: ACTIVE";
+    setState("speaking","SPEAKING");
   };
 
   utterance.onend = () => {
     speaking = false;
-
-    if (!busy) {
-      setState("", "ONLINE");
-    }
+    $("voiceState").textContent = "READY";
+    $("voiceStatus").textContent = "VOICE: READY";
+    if (!busy) setState("","ONLINE");
   };
 
   utterance.onerror = () => {
     speaking = false;
-
-    if (!busy) {
-      setState("", "ONLINE");
-    }
+    $("voiceState").textContent = "PLAYBACK ERROR";
+    $("voiceStatus").textContent = "VOICE: ERROR";
+    if (!busy) setState("","ONLINE");
   };
 
   speechSynthesis.speak(utterance);
 }
 
-
 // ==========================================
-// VISUAL MARKER PROCESSING
-// ==========================================
-
-function extractImages(text) {
-
-  return [...text.matchAll(
-    /\[IMAGE:\s*([^\]]+)\]/gi
-  )].map(match => match[1].trim());
-
-}
-
-function extractVideos(text) {
-
-  return [...text.matchAll(
-    /\[VIDEO:\s*([^\]]+)\]/gi
-  )].map(match => match[1].trim());
-
-}
-
-function extractDiagrams(text) {
-
-  return [...text.matchAll(
-    /\[DIAGRAM\]([\s\S]*?)\[\/DIAGRAM\]/gi
-  )].map(match => match[1].trim());
-
-}
-
-function cleanForSpeech(text) {
-
-  return text
-    .replace(/\[IMAGE:[^\]]+\]/gi, "")
-    .replace(/\[VIDEO:[^\]]+\]/gi, "")
-    .replace(/\[DIAGRAM\][\s\S]*?\[\/DIAGRAM\]/gi, "")
-    .trim();
-
-}
-
-
-// ==========================================
-// IMAGE DEMONSTRATIONS
-// ==========================================
-
-async function showImage(query) {
-
-  const card = document.createElement("div");
-  card.className = "visual-card";
-
-  const title = document.createElement("div");
-  title.className = "visual-title";
-  title.textContent = "IMAGE REFERENCE";
-
-  const description = document.createElement("div");
-  description.textContent = "Searching: " + query;
-
-  card.append(title, description);
-  $("visuals").appendChild(card);
-
-  try {
-
-    const params = new URLSearchParams({
-      action:"query",
-      generator:"search",
-      gsrsearch:query + " filetype:bitmap",
-      gsrnamespace:"6",
-      gsrlimit:"4",
-      prop:"imageinfo",
-      iiprop:"url",
-      iiurlwidth:"1000",
-      format:"json",
-      origin:"*"
-    });
-
-    const response = await fetch(
-      "https://commons.wikimedia.org/w/api.php?" +
-      params.toString()
-    );
-
-    if (!response.ok) {
-      throw new Error("Image service unavailable.");
-    }
-
-    const data = await response.json();
-
-    const pages = Object.values(
-      data.query?.pages || {}
-    );
-
-    if (!pages.length) {
-      description.textContent =
-        "No image references found.";
-      return;
-    }
-
-    description.textContent = query;
-
-    pages.slice(0,3).forEach(page => {
-
-      const info = page.imageinfo?.[0];
-
-      if (!info) return;
-
-      const img = document.createElement("img");
-
-      img.src = info.thumburl || info.url;
-      img.alt = query;
-      img.loading = "lazy";
-
-      const link = document.createElement("a");
-
-      link.href = info.descriptionurl;
-      link.target = "_blank";
-      link.rel = "noopener";
-      link.textContent = "VIEW IMAGE SOURCE";
-
-      card.append(img, link);
-
-    });
-
-  } catch(error) {
-
-    description.textContent =
-      "Image search failed: " + error.message;
-
-  }
-
-}
-
-
-// ==========================================
-// VIDEO REFERENCES
-// ==========================================
-
-function showVideo(query) {
-
-  const card = document.createElement("div");
-  card.className = "visual-card";
-
-  const title = document.createElement("div");
-  title.className = "visual-title";
-  title.textContent = "VIDEO DEMONSTRATION";
-
-  const description = document.createElement("p");
-  description.textContent = query;
-
-  const link = document.createElement("a");
-
-  link.href =
-    "https://www.youtube.com/results?search_query=" +
-    encodeURIComponent(query);
-
-  link.target = "_blank";
-  link.rel = "noopener";
-  link.textContent = "OPEN VIDEO RESULTS";
-
-  card.append(title, description, link);
-
-  $("visuals").appendChild(card);
-
-}
-
-
-// ==========================================
-// TECHNICAL DIAGRAMS
-// ==========================================
-
-async function showDiagram(code) {
-
-  const card = document.createElement("div");
-  card.className = "visual-card";
-
-  const title = document.createElement("div");
-  title.className = "visual-title";
-  title.textContent = "TECHNICAL DIAGRAM";
-
-  const diagram = document.createElement("div");
-  diagram.className = "mermaid";
-  diagram.textContent = code;
-
-  card.append(title, diagram);
-  $("visuals").appendChild(card);
-
-  try {
-
-    await mermaid.run({
-      nodes:[diagram]
-    });
-
-  } catch(error) {
-
-    diagram.textContent =
-      "Diagram could not be rendered: " + error.message;
-
-  }
-
-}
-
-
-// ==========================================
-// VISUAL DEMONSTRATION MANAGER
-// ==========================================
-
-async function renderVisuals(text) {
-
-  const images = extractImages(text);
-  const videos = extractVideos(text);
-  const diagrams = extractDiagrams(text);
-
-  if (
-    !images.length &&
-    !videos.length &&
-    !diagrams.length
-  ) {
-    return;
-  }
-
-  $("visuals").innerHTML = "";
-
-  for (const image of images.slice(0,4)) {
-    await showImage(image);
-  }
-
-  for (const video of videos.slice(0,3)) {
-    showVideo(video);
-  }
-
-  for (const diagram of diagrams.slice(0,3)) {
-    await showDiagram(diagram);
-  }
-
-}
-
-
-// ==========================================
-// ANTHROPIC CONNECTION
+// COMMAND PROCESSING
 // ==========================================
 
 async function ask(text) {
@@ -733,76 +525,46 @@ async function ask(text) {
 
   if (!text || busy) return;
 
-  if ("speechSynthesis" in window) {
-    speechSynthesis.cancel();
-  }
+  stopSpeech();
 
-  speaking = false;
   busy = true;
 
   $("send").disabled = true;
   $("mic").disabled = true;
 
-  addMessage("me", "YOU: " + text);
+  $("aiState").textContent = "PROCESSING";
+  $("operationState").textContent = "ACTIVE";
 
-  setState("thinking", "PROCESSING");
-  setConnection("CONTACTING VALOR CORE");
+  addMessage("me","YOU: " + text);
 
-  const requestMessages = [
+  setState("thinking","PROCESSING COMMAND");
+  updateConnection("CONTACTING CORE");
+
+  const messages = [
     ...history,
     {role:"user",content:text}
   ];
 
   const controller = new AbortController();
-
-  const timeout = setTimeout(
-    () => controller.abort(),
-    45000
-  );
+  const timeout = setTimeout(() => controller.abort(),45000);
 
   try {
 
-    const response = await fetch(API_URL, {
-
+    const response = await fetch(API_URL,{
       method:"POST",
-
-      headers:{
-        "Content-Type":"application/json"
-      },
-
-      body:JSON.stringify({
-        messages:requestMessages
-      }),
-
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({messages}),
       signal:controller.signal
-
     });
 
-    let data;
-
-    try {
-      data = await response.json();
-    } catch {
-      throw new Error(
-        "VALOR server returned an invalid response."
-      );
-    }
+    const data = await response.json();
 
     if (!response.ok) {
-
-      throw new Error(
-        data.error ||
-        "API request failed. HTTP " + response.status
-      );
-
+      throw new Error(data.error || "Request failed: " + response.status);
     }
 
-    if (!data.reply || typeof data.reply !== "string") {
-
-      throw new Error(
-        "VALOR received an empty response."
-      );
-
+    if (typeof data.reply !== "string" || !data.reply.trim()) {
+      throw new Error("Empty response from VALOR.");
     }
 
     history.push(
@@ -810,96 +572,127 @@ async function ask(text) {
       {role:"assistant",content:data.reply}
     );
 
-    if (history.length > 20) {
-      history = history.slice(-20);
-    }
+    if (history.length > 20) history = history.slice(-20);
 
-    const spokenText = cleanForSpeech(data.reply);
+    addMessage("val","VALOR: " + data.reply);
 
-    addMessage(
-      "val",
-      "VALOR: " + spokenText
-    );
+    updateConnection("CONNECTED");
+    $("aiState").textContent = "ONLINE";
+    $("operationState").textContent = "READY";
 
-    setConnection("VALOR CORE CONNECTED");
-
-    // Visual demonstrations
-    await renderVisuals(data.reply);
-
-    // Automatic speech unless muted
-    speak(spokenText);
-
-    if (muted) {
-      setState("", "ONLINE - VOICE MUTED");
-    }
+    speak(data.reply);
 
   } catch(error) {
 
-    let message = error.message;
+    const message = error.name === "AbortError"
+      ? "Connection timed out."
+      : error.message;
 
-    if (error.name === "AbortError") {
-      message =
-        "Connection timed out. Please try again.";
-    }
+    addMessage("error","SYSTEM ERROR: " + message);
 
-    addMessage(
-      "error",
-      "SYSTEM ERROR: " + message
-    );
-
-    setConnection("CONNECTION ERROR");
-    setState("", "ERROR");
+    updateConnection("ERROR");
+    $("aiState").textContent = "ERROR";
+    setState("","SYSTEM ERROR");
 
   } finally {
 
     clearTimeout(timeout);
-
     busy = false;
-
     $("send").disabled = false;
     $("mic").disabled = false;
 
   }
-
 }
 
+// ==========================================
+// VISUAL MARKER DISPLAY
+// ==========================================
+
+function renderVisuals(text) {
+  const visual = $("visual");
+  const imageMatch = text.match(/\[IMAGE:\s*([^\]]+)\]/i);
+  const videoMatch = text.match(/\[VIDEO:\s*([^\]]+)\]/i);
+
+  if (!imageMatch && !videoMatch) return;
+
+  visual.replaceChildren();
+
+  if (imageMatch) {
+    const title = document.createElement("p");
+    title.textContent = "IMAGE REQUEST: " + imageMatch[1];
+    visual.appendChild(title);
+
+    const link = document.createElement("a");
+    link.textContent = "SEARCH IMAGE REFERENCES";
+    link.href = "https://www.google.com/search?tbm=isch&q=" +
+      encodeURIComponent(imageMatch[1]);
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    visual.appendChild(link);
+  }
+
+  if (videoMatch) {
+    const title = document.createElement("p");
+    title.textContent = "VIDEO REQUEST: " + videoMatch[1];
+    visual.appendChild(title);
+
+    const link = document.createElement("a");
+    link.textContent = "SEARCH EDUCATIONAL VIDEOS";
+    link.href = "https://www.youtube.com/results?search_query=" +
+      encodeURIComponent(videoMatch[1]);
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    visual.appendChild(link);
+  }
+}
 
 // ==========================================
-// SEND MESSAGE
+// SEND COMMAND
 // ==========================================
 
 $("send").onclick = () => {
-
   const text = $("typed").value.trim();
-
   if (!text || busy) return;
-
   $("typed").value = "";
-
   ask(text);
-
 };
 
-
-// ==========================================
-// KEYBOARD SUPPORT
-// ==========================================
-
-$("typed").addEventListener("keydown", event => {
-
+$("typed").addEventListener("keydown",event => {
   if (event.key === "Enter") {
-
     event.preventDefault();
-
     $("send").click();
-
   }
-
 });
 
+// ==========================================
+// VOICE CONTROLS
+// ==========================================
+
+$("mute").onclick = () => {
+  muted = true;
+  stopSpeech();
+  $("voiceState").textContent = "MUTED";
+  $("voiceStatus").textContent = "VOICE: MUTED";
+};
+
+$("unmute").onclick = () => {
+  muted = false;
+  $("voiceState").textContent = "READY";
+  $("voiceStatus").textContent = "VOICE: READY";
+};
+
+$("stop").onclick = stopSpeech;
+
+$("testVoice").onclick = () => {
+  if (muted) {
+    addMessage("error","Unmute VALOR before testing his voice.");
+    return;
+  }
+  speak("I am VALOR. Systems are operational. State your command.");
+};
 
 // ==========================================
-// MICROPHONE INPUT
+// MICROPHONE
 // ==========================================
 
 const SpeechRecognition =
@@ -909,137 +702,99 @@ const SpeechRecognition =
 if (SpeechRecognition) {
 
   recognition = new SpeechRecognition();
-
   recognition.lang = "en-US";
   recognition.continuous = false;
   recognition.interimResults = false;
-  recognition.maxAlternatives = 1;
 
   recognition.onstart = () => {
-
-    setState("listening", "LISTENING");
-
+    $("micState").textContent = "LISTENING";
     $("mic").textContent = "LISTENING...";
-
+    setState("listening","LISTENING");
   };
 
   recognition.onresult = event => {
-
-    const transcript =
-      event.results[0][0].transcript;
-
+    const transcript = event.results[0][0].transcript;
     $("typed").value = transcript;
-
     ask(transcript);
-
   };
 
   recognition.onerror = event => {
-
-    setState("", "MIC ERROR");
-
-    addMessage(
-      "error",
-      "MICROPHONE ERROR: " + event.error
-    );
-
+    $("micState").textContent = "ERROR";
+    addMessage("error","MICROPHONE: " + event.error);
   };
 
   recognition.onend = () => {
-
-    $("mic").textContent = "TAP TO TALK";
-
+    $("mic").textContent = "ACTIVATE MICROPHONE";
     if (!busy && !speaking) {
-      setState("", "ONLINE");
+      $("micState").textContent = "STANDBY";
+      setState("","ONLINE");
     }
-
   };
 
   $("mic").onclick = () => {
-
     if (busy) return;
-
-    if ("speechSynthesis" in window) {
-      speechSynthesis.cancel();
-    }
-
     try {
-
       recognition.start();
-
     } catch(error) {
-
-      addMessage(
-        "error",
-        "MICROPHONE: " + error.message
-      );
-
+      addMessage("error","MICROPHONE: " + error.message);
     }
-
   };
 
 } else {
-
-  $("mic").textContent =
-    "SPEECH INPUT NOT SUPPORTED";
-
   $("mic").disabled = true;
-
+  $("mic").textContent = "SPEECH INPUT UNSUPPORTED";
+  $("micState").textContent = "UNAVAILABLE";
 }
 
+// ==========================================
+// QUICK COMMANDS
+// ==========================================
+
+document.querySelectorAll("[data-command]").forEach(button => {
+  button.onclick = () => {
+    if (busy) return;
+    ask(button.dataset.command);
+  };
+});
 
 // ==========================================
 // STARTUP
 // ==========================================
 
 async function initialize() {
-
-  setState("thinking", "INITIALIZING");
-
-  setConnection("CHECKING VALOR CONNECTION");
+  setState("thinking","INITIALIZING");
+  updateConnection("CHECKING");
 
   try {
-
-    const response = await fetch(API_URL, {
+    const response = await fetch(API_URL,{
       method:"GET"
     });
 
-    if (response.status === 405) {
-
-      setState("", "ONLINE");
-      setConnection("VALOR CORE READY");
-
-    } else if (response.ok) {
-
-      setState("", "ONLINE");
-      setConnection("VALOR CORE REACHABLE");
-
+    if (response.status === 405 || response.ok) {
+      updateConnection("READY");
+      $("aiState").textContent = "READY";
+      setState("","ONLINE");
     } else {
-
-      throw new Error(
-        "Worker returned HTTP " + response.status
-      );
-
+      throw new Error("Worker returned HTTP " + response.status);
     }
 
   } catch(error) {
-
-    setState("", "CONNECTION WARNING");
-
-    setConnection("CHECK WORKER CONNECTION");
-
-    addMessage(
-      "error",
-      "STARTUP: " + error.message
-    );
-
+    updateConnection("CHECK WORKER");
+    $("aiState").textContent = "OFFLINE";
+    setState("","CONNECTION WARNING");
   }
 
+  $("voiceState").textContent =
+    "BROWSER ENGINE";
+
+  $("voiceStatus").textContent =
+    "VOICE: AVAILABLE";
+
+  loadVoices();
 }
 
 initialize();
 
 </script>
-
 </body>
 </html>
