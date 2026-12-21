@@ -183,6 +183,7 @@ const WAKE = /\b(?:hey|hay|hi|okay|ok)\s+(?:valor|valer|baylor|bailor|vallor|val
 const DADDY = /wake\s*up.{0,20}(daddy|daddies|dad|papa).{0,6}(home|here)|daddy'?s\s+home/i;
 const STOPWORDS = /\b(goodbye valor|good bye valor|stop listening|that is all|that's all|go to sleep)\b/i;
 const FORGET = /\b(forget everything|clear (your )?memory|wipe (your )?memory)\b/i;
+const HOWTO = /\b(how (does|do|did|is|are|can)|how's|show me|walk me through|explain|what happens|diagram|break down)\b/i;
 const $ = id => document.getElementById(id);
 
 function loadJSON(key){
@@ -437,6 +438,16 @@ function wakeUp(text){
   localReply(text, 'Welcome home. Took you long enough. Tap the red button and let us get some metal going.');
 }
 
+/* ---------- DIAGRAM BACKUP REQUEST ---------- */
+async function fetchDiagram(q){
+  try {
+    const ask2 = 'Draw a step by step diagram for this question: ' + q + '. Reply with ONLY one line in this exact form and nothing else: DIAGRAM: step text ~ flow | step text ~ flow. Use 3 to 5 steps, each step text under 8 words. A flow lists parts in order joined by > and uses + for parts at the same stage, 1 or 2 words per part, up to 4 stages. Put a * before the key part. Example: DIAGRAM: Nitrous is released ~ Bottle > Solenoid > *Intake | Extra oxygen mixes with fuel ~ Air + Nitrous + Fuel > *Cylinder > Power';
+    const r = await fetch(API_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({messages:[{role:'user', content: ask2}]})});
+    const d = await r.json();
+    if (d && typeof d.reply === 'string') renderDiagram(d.reply);
+  } catch (e) {}
+}
+
 /* ---------- COMMANDS ---------- */
 async function ask(text){
   text = text.trim();
@@ -452,7 +463,7 @@ async function ask(text){
   window.lastAsk = text; hideDemo(); addMessage('me', 'YOU: ' + text);
   setState('thinking', 'PROCESSING COMMAND');
   updateConnection('CONTACTING CORE');
-  const note = '\n\n[Display note, never read aloud. (1) When a step by step diagram would help explain something, end your reply with one last line in this exact form: DIAGRAM: step text ~ flow | step text ~ flow. Use 3 to 5 steps. Keep each step text under 8 words. A flow shows parts in order joined by > and uses + for parts that join at the same stage, with 1 or 2 words per part and up to 4 stages. Put a * in front of the key part. Example: DIAGRAM: Nitrous is released ~ Bottle > Solenoid > *Intake | Extra oxygen mixes with fuel ~ Air + Nitrous + Fuel > *Cylinder > Power. Skip the diagram for small talk. (2) If the user shares a lasting fact, goal or preference, or asks you to remember something, add one more last line: MEMORY: short fact about the user.]';
+  const note = '\n\n[Display note, never read aloud. (1) When the user asks how something works, or says show me, explain, or walk me through, you MUST end your reply with one last line. For anything else where a diagram would help, also end your reply with one last line in this exact form: DIAGRAM: step text ~ flow | step text ~ flow. Use 3 to 5 steps. Keep each step text under 8 words. A flow shows parts in order joined by > and uses + for parts that join at the same stage, with 1 or 2 words per part and up to 4 stages. Put a * in front of the key part. Example: DIAGRAM: Nitrous is released ~ Bottle > Solenoid > *Intake | Extra oxygen mixes with fuel ~ Air + Nitrous + Fuel > *Cylinder > Power. Skip the diagram for small talk. (2) If the user shares a lasting fact, goal or preference, or asks you to remember something, add one more last line: MEMORY: short fact about the user.]';
   const memLine = memory.length ? '\n\n[Private memory about the user from past chats. Use it naturally and never read it out as a list: ' + memory.join('; ') + ']' : '';
   const past = history.slice(-20);
   while (past.length && past[0].role !== 'user') past.shift();
@@ -480,6 +491,7 @@ async function ask(text){
     saveMem();
     addMessage('val', 'VALOR: ' + clean);
     renderVisuals(data.reply);
+    if (HOWTO.test(text) && !parseDiagram(data.reply)) fetchDiagram(text);
     updateConnection('CONNECTED');
     $('aiState').textContent = 'ONLINE'; $('operationState').textContent = 'READY';
     busy = false;
