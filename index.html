@@ -9,156 +9,86 @@
 <meta name="theme-color" content="#080000">
 <title>VALOR // COMMAND INTERFACE</title>
 <style>
-:root{
---r:#ff2a2a;--d:#7a0f0f;
---panel:rgba(35,0,0,.65);
---line:rgba(255,42,42,.35);
-}
+:root{--r:#ff2a2a;--d:#7a0f0f;--panel:rgba(35,0,0,.55);--line:rgba(255,42,42,.35)}
 *{box-sizing:border-box}
-body{
-margin:0;min-height:100dvh;
-padding:env(safe-area-inset-top) 15px env(safe-area-inset-bottom);
-background:radial-gradient(circle at 50% 25%,#290505,#090000 60%,#000);
-color:#ffb3b3;font-family:'Courier New',monospace;
-}
-header{text-align:center;padding:20px 0 10px}
-h1{
-margin:0;color:var(--r);font-size:36px;
-font-weight:300;letter-spacing:13px;
-text-shadow:0 0 20px var(--r)
-}
+body{margin:0;min-height:100dvh;padding:env(safe-area-inset-top) 15px env(safe-area-inset-bottom);background:radial-gradient(circle at 50% 25%,#290505,#090000 60%,#000);color:#ffb3b3;font-family:'Courier New',monospace}
+header{text-align:center;padding:17px 0 8px}
+h1{margin:0;color:var(--r);font-size:34px;font-weight:300;letter-spacing:13px;text-shadow:0 0 20px var(--r)}
 .subtitle{font-size:9px;letter-spacing:2px;color:var(--d);margin-top:6px}
 #topStatus{display:flex;justify-content:center;gap:15px;flex-wrap:wrap;margin-top:14px;font-size:10px;letter-spacing:2px;color:#999}
 main{max-width:850px;margin:auto}
-.panel{
-border:1px solid var(--line);background:var(--panel);
-border-radius:7px;padding:14px;margin:10px 0;
-box-shadow:0 0 15px rgba(255,0,0,.06)
-}
+.reactorSection{display:flex;flex-direction:column;align-items:center}
+.hudRow{--s:.66;--ss:84px;display:flex;align-items:center;justify-content:center;gap:14px;margin:18px 0 4px}
+.reactorWrap{position:relative;width:calc(270px*var(--s));height:calc(270px*var(--s));flex:none;cursor:pointer}
+#reactor{position:absolute;top:0;left:0;width:270px;height:270px;transform:scale(var(--s));transform-origin:top left;perspective:900px}
+.tilt{position:absolute;inset:0;transform-style:preserve-3d;animation:sway 14s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotateX(18deg) rotateY(-20deg)}50%{transform:rotateX(-12deg) rotateY(20deg)}}
+.sideCol{display:flex;flex-direction:column;align-items:center;gap:12px;flex:none}
+.sideRing{--p:0;position:relative;width:var(--ss);height:var(--ss);border-radius:50%;display:flex;align-items:center;justify-content:center}
+.sideRing::before{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--r) calc(var(--p)*1%),rgba(255,42,42,.18) 0);mask:radial-gradient(farthest-side,transparent calc(100% - 8px),#000 calc(100% - 8px));filter:drop-shadow(0 0 6px var(--r))}
+.sideRing::after{content:'';position:absolute;inset:-5px;border-radius:50%;border:1px dotted rgba(255,42,42,.5)}
+.sideInner{text-align:center}
+.sideInner strong{display:block;font-size:calc(var(--ss)*.23);color:#fff;text-shadow:0 0 8px var(--r)}
+.sideInner small{display:block;font-size:8px;letter-spacing:1px;color:#ff8585;margin-top:2px}
+.sideLabel{font-size:8px;letter-spacing:2px;color:#8c5555;text-align:center}
+.ring{position:absolute;border-radius:50%}
+.r1{inset:0;background:repeating-conic-gradient(var(--r) 0 1.2deg,transparent 1.2deg 5deg);mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 9px));opacity:.75;animation:spin 60s linear infinite}
+.r2{transform:translateZ(10px);inset:16px;border:1px solid rgba(255,42,42,.7);box-shadow:0 0 12px var(--r),inset 0 0 12px rgba(255,42,42,.4)}
+.r2::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:1px dotted rgba(255,42,42,.6);animation:spin 30s linear infinite reverse}
+.r3{inset:34px;background:conic-gradient(var(--r) 0 70deg,transparent 70deg 78deg,#a31515 78deg 200deg,transparent 200deg 208deg,var(--r) 208deg 330deg,transparent 330deg 338deg,#a31515 338deg 360deg);mask:radial-gradient(farthest-side,transparent calc(100% - 16px),#000 calc(100% - 16px));filter:drop-shadow(0 0 7px var(--r));animation:spin 16s linear infinite reverse}
+.r4{inset:26px;background:conic-gradient(transparent 0 292deg,#ff7a7a 292deg 340deg,transparent 340deg 360deg);mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 5px));filter:drop-shadow(0 0 8px #fff);animation:spin 6s linear infinite}
+.r5{inset:68px;border:4px solid var(--r);border-right-color:transparent;border-bottom-color:rgba(255,42,42,.35);box-shadow:0 0 14px var(--r),inset 0 0 14px rgba(255,42,42,.5);animation:spin 9s linear infinite reverse}
+.r5::before,.r5::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:4px solid #a31515;border-right-color:transparent;border-bottom-color:transparent;opacity:.7}
+.r5::before{transform:translateZ(-10px)}
+.r5::after{transform:translateZ(10px)}
+.r6{inset:80px;background:repeating-conic-gradient(var(--r) 0 2deg,transparent 2deg 9deg);mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 7px));opacity:.8;animation:spin 20s linear infinite}
+#core{position:absolute;inset:98px;border-radius:50%;background:radial-gradient(circle at 50% 42%,#fff 0,#ffc2c2 14%,#ff4a4a 40%,#c01212 68%,#5a0505 100%);box-shadow:0 0 40px 10px var(--r),inset 0 0 18px rgba(255,255,255,.55);animation:pulse 3s ease-in-out infinite}
+#core::before{content:'';position:absolute;inset:15%;border-radius:50%;background:conic-gradient(rgba(255,255,255,.95) 0 80deg,transparent 80deg 100deg,rgba(255,255,255,.65) 100deg 200deg,transparent 200deg 220deg,rgba(255,255,255,.95) 220deg 330deg,transparent 330deg 360deg);mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 7px));animation:spin 7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{transform:scale(.88);opacity:.8}}
+body.listening #core{animation-duration:.6s}
+body.speaking #core{animation-duration:.3s;box-shadow:0 0 75px 25px var(--r)}
+body.thinking .r1,body.thinking .r3{animation-duration:2s}
+#status{font-size:13px;letter-spacing:5px;color:var(--r);text-align:center;min-height:20px;margin:15px}
+.panel{border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:14px;margin:10px 0}
 .panelTitle{color:var(--r);font-size:11px;letter-spacing:3px;margin-bottom:12px}
 .systemGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
 .systemCell{padding:11px;background:rgba(0,0,0,.4);border:1px solid rgba(255,42,42,.18);min-width:0}
 .systemCell small{display:block;color:#8c5555;font-size:9px;letter-spacing:2px;margin-bottom:6px}
 .systemCell strong{font-size:12px;color:#ff8585}
-input,button,select{
-font:inherit;font-size:14px;border:1px solid var(--r);
-background:#160000;color:#ffb3b3;border-radius:5px;padding:13px
-}
+#log{min-height:90px;max-height:300px;overflow-y:auto;font-size:13px}
+.message{margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+.me{color:#ff8585}.val{color:#fff;text-shadow:0 0 5px var(--r)}.error{color:#ff5555}
+input,button,select{font:inherit;font-size:14px;border:1px solid var(--r);background:#160000;color:#ffb3b3;border-radius:5px;padding:13px}
 input[type=text]{width:100%;margin-bottom:8px}
-input[type=range]{width:100%;padding:6px 0;margin-bottom:8px}
+input[type=range]{width:100%;padding:6px 0}
 button{cursor:pointer;letter-spacing:1px}
 button:disabled{opacity:.4}
-button.primary{background:var(--r);color:#000;font-weight:bold}
+button.primary{background:var(--r);color:#000;font-weight:bold;box-shadow:0 0 12px var(--r)}
+button.secondary{background:#270000}
+#send,#mic{width:100%;margin-bottom:8px}
 .controls,.quickGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .controls button,.quickGrid button{width:100%}
 .quickGrid button{font-size:11px;min-height:43px}
-#log{min-height:90px;max-height:260px;overflow-y:auto;font-size:13px}
-.message{margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
-.me{color:#ff8585}
-.val{color:#fff;text-shadow:0 0 5px var(--r)}
-.error{color:#ff5555}
-#visual{min-height:60px;overflow:hidden;color:#ddd;font-size:12px}
+#voiceSelect{width:100%;margin:10px 0}
+#visual{min-height:60px;overflow:hidden;color:#ddd;font-size:12px;line-height:1.6}
 #visual a{color:#ff7777;display:block;margin-top:8px}
-#reactorWrap{display:flex;justify-content:center;align-items:center}
-#reactor{
-width:250px;height:250px;position:relative;
-margin:20px auto;cursor:pointer;
-perspective:800px;
-}
-.tilt{position:absolute;inset:0;transform-style:preserve-3d;animation:sway 12s ease-in-out infinite}
-@keyframes sway{
-0%,100%{transform:rotateX(15deg) rotateY(-15deg)}
-50%{transform:rotateX(-15deg) rotateY(15deg)}
-}
-.ring{position:absolute;border-radius:50%}
-.r1{
-inset:0;border:4px dotted var(--r);
-box-shadow:0 0 15px var(--r);
-animation:spin 35s linear infinite
-}
-.r2{
-inset:17px;border:2px solid var(--r);
-box-shadow:0 0 15px var(--r),inset 0 0 15px var(--r);
-animation:spin 18s linear infinite reverse
-}
-.r3{
-inset:37px;border:8px dashed #b50000;
-animation:spin 10s linear infinite
-}
-.r4{
-inset:58px;border:3px solid #ff8585;
-border-right-color:transparent;border-bottom-color:transparent;
-animation:spin 5s linear infinite reverse
-}
-#core{
-position:absolute;inset:83px;border-radius:50%;
-background:radial-gradient(circle at 40% 35%,#fff,#ffc2c2 15%,#ff4a4a 45%,#780000);
-box-shadow:0 0 40px 15px var(--r);
-animation:pulse 3s ease-in-out infinite
-}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes pulse{50%{transform:scale(.85);box-shadow:0 0 65px 25px var(--r)}}
-body.listening #core{animation-duration:.6s}
-body.thinking .ring{animation-duration:2s}
-body.speaking #core{animation-duration:.3s}
-#status{text-align:center;color:var(--r);letter-spacing:4px;margin-bottom:12px;min-height:18px}
-#hint{text-align:center;color:#8c5555;font-size:9px;letter-spacing:2px;margin-bottom:15px}
-
-/* TECHNICAL DEMONSTRATIONS */
-#demo{display:none;flex-direction:column;align-items:center;width:100%;margin:15px 0}
-#demoTitle{
-color:var(--r);font-size:11px;letter-spacing:3px;
-text-align:center;margin:10px 0 20px;
-}
-#demoStage{position:relative;width:100%;padding:15px 0}
-#demoSvg{
-position:absolute;inset:0;width:100%;height:100%;
-overflow:visible;pointer-events:none;z-index:0
-}
-.dNode{
-position:relative;z-index:1;width:82%;
-margin:0 0 35px;padding:13px;
-border:1px solid var(--r);border-radius:6px;
-background:#170000;
-box-shadow:0 0 15px rgba(255,42,42,.35);
-opacity:0;transform:translateY(10px);
-animation:nodeIn .6s forwards
-}
-.dNode.right{margin-left:auto}
-.dNode small{
-display:block;color:#ff7777;font-size:9px;
-letter-spacing:2px;margin-bottom:8px
-}
-.dNode span{display:block;color:white;font-size:13px;line-height:1.5}
-.dDiag{
-margin:8px 0;border:1px solid rgba(255,42,42,.3);
-background:#0c0000;border-radius:4px;padding:5px
-}
-.dnSvg{display:block;width:100%;height:auto}
-.dnBox{fill:#2a0505;stroke:var(--r);stroke-width:1.5}
-.dnBox.hot{fill:#850b0b;stroke:white;stroke-width:2}
-.dnTxt{
-fill:#ffd0d0;font-size:9px;
-font-family:'Courier New',monospace;text-anchor:middle
-}
-.dnTxt.hot{fill:white;font-weight:bold}
-.dnArrow{
-stroke:var(--r);stroke-width:1.5;
-stroke-dasharray:4 3;animation:dash .7s linear infinite
-}
-.dnHead{fill:var(--r)}
-.dGlow{fill:none;stroke:var(--r);stroke-width:8;opacity:.2}
-.dStr{fill:none;stroke:var(--r);stroke-width:2}
-.dPulse{
-fill:none;stroke:white;stroke-width:2.5;
-stroke-dasharray:2 16;animation:travel 1s linear infinite
-}
-@keyframes dash{to{stroke-dashoffset:-14}}
-@keyframes travel{to{stroke-dashoffset:-18}}
-@keyframes nodeIn{to{opacity:1;transform:translateY(0)}}
-@keyframes draw{to{stroke-dashoffset:0}}
-#demoClear{width:100%;margin:5px 0}
+#demo{display:none;width:100%;max-width:600px;margin:15px auto}
+#demoTitle{color:var(--r);font-size:12px;letter-spacing:3px;margin-bottom:12px}
+.dNode{border:1px solid var(--r);padding:13px;margin:10px 0;background:#190000;border-radius:5px;box-shadow:0 0 12px #7a0f0f;animation:appear .5s both}
+.dNode small{display:block;color:#ff7777;letter-spacing:2px;margin-bottom:7px}
+.dNode strong{color:#fff;font-size:13px}
+.dNode p{font-size:12px;line-height:1.5}
+.diagram{width:100%;overflow-x:auto;background:#0a0000;border:1px solid #641010;padding:8px;margin-top:8px}
+.diagram svg{display:block;width:100%;min-width:290px;height:auto}
+.diagram rect{fill:#260505;stroke:#ff3030;stroke-width:1.5}
+.diagram text{fill:#fff;font:11px monospace;text-anchor:middle}
+.diagram line{stroke:#ff4444;stroke-width:1.8;stroke-dasharray:5 4;animation:dash 1s linear infinite}
+.diagram .hot{fill:#a00;stroke:#fff}
+@keyframes dash{to{stroke-dashoffset:-18}}
+@keyframes appear{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 #footer{text-align:center;padding:20px 0;font-size:9px;color:#551010;letter-spacing:2px}
+@media(min-width:520px){.hudRow{--s:1;--ss:110px;gap:22px}}
 @media(min-width:650px){.systemGrid{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
@@ -173,25 +103,46 @@ stroke-dasharray:2 16;animation:travel 1s linear infinite
 </header>
 
 <main>
-<section>
-<div id="reactorWrap">
-<div id="reactor" onclick="toggleHandsFree()">
+<section class="reactorSection">
+<div class="hudRow">
+
+<div class="sideCol">
+<div class="sideRing" id="timeRing">
+<div class="sideInner">
+<strong id="clockTime">--:--</strong>
+<small id="clockSub"></small>
+</div>
+</div>
+<div class="sideLabel" id="clockLabel">LOCAL TIME</div>
+</div>
+
+<div class="reactorWrap" id="reactorTap">
+<div id="reactor">
 <div class="tilt">
 <div class="ring r1"></div>
 <div class="ring r2"></div>
 <div class="ring r3"></div>
 <div class="ring r4"></div>
+<div class="ring r5"></div>
+<div class="ring r6"></div>
 <div id="core"></div>
 </div>
 </div>
 </div>
-<div id="status">INITIALIZING</div>
-<div id="hint">TAP REACTOR TO ACTIVATE VOICE</div>
-<div id="demo">
-<div id="demoTitle"></div>
-<div id="demoStage"></div>
-<button id="demoClear">CLEAR DEMONSTRATION</button>
+
+<div class="sideCol">
+<div class="sideRing" id="wxRing">
+<div class="sideInner">
+<strong id="wxTemp">--°</strong>
+<small id="wxCond">LOADING</small>
 </div>
+</div>
+<div class="sideLabel">FULSHEAR TX</div>
+</div>
+
+</div>
+<div id="status">INITIALIZING</div>
+<div class="sideLabel" id="hint">TAP THE REACTOR TO START // THEN JUST TALK</div>
 </section>
 
 <section class="panel">
@@ -210,19 +161,19 @@ stroke-dasharray:2 16;animation:travel 1s linear infinite
 <div class="message val">VALOR: Systems initialized. Awaiting your command.</div>
 </div>
 <input type="text" id="typed" placeholder="Enter command..." autocomplete="off">
-<button class="primary" id="send" style="width:100%">EXECUTE COMMAND</button>
-<button class="primary" id="mic" style="width:100%;margin-top:8px">START HANDS-FREE MODE</button>
+<button class="primary" id="send">EXECUTE COMMAND</button>
+<button class="primary" id="mic">START HANDS-FREE MODE</button>
 </section>
 
 <section class="panel">
 <div class="panelTitle">VOICE CONTROL</div>
 <div class="controls">
-<button id="unmute">UNMUTE</button>
-<button id="mute">MUTE</button>
-<button id="stop">STOP SPEAKING</button>
-<button id="testVoice">TEST VOICE</button>
+<button id="unmute" class="secondary">UNMUTE</button>
+<button id="mute" class="secondary">MUTE</button>
+<button id="stop" class="secondary">STOP SPEAKING</button>
+<button id="testVoice" class="secondary">TEST VOICE</button>
 </div>
-<select id="voiceSelect" style="width:100%;margin:10px 0">
+<select id="voiceSelect">
 <option value="">AUTO: DEEPEST ENGLISH VOICE</option>
 </select>
 <div class="systemCell">
@@ -236,19 +187,28 @@ stroke-dasharray:2 16;animation:travel 1s linear infinite
 <section class="panel">
 <div class="panelTitle">QUICK OPERATIONS</div>
 <div class="quickGrid">
-<button data-command="Give me a system status report.">SYSTEM STATUS</button>
+<button data-command="Give me a complete system status report.">SYSTEM STATUS</button>
 <button data-command="Explain a technical concept with a detailed diagram.">TECHNICAL ANALYSIS</button>
-<button data-command="Help me research a subject and show visual references.">RESEARCH</button>
+<button data-command="Help me research a subject and provide image references.">RESEARCH</button>
 <button data-command="Help me troubleshoot a technical problem step by step.">DIAGNOSTICS</button>
 <button data-command="Help me plan my tasks.">TASK PLANNING</button>
-<button data-command="Help me plan a safe workout.">WORKOUT MODE</button>
-<button data-command="Explain how my smart home devices could connect to VALOR.">SMART HOME</button>
-<button data-command="Give me a detailed engineering breakdown.">ENGINEERING</button>
+<button data-command="Start a workout with me.">WORKOUT MODE</button>
+<button data-command="Show me a detailed engineering diagram.">ENGINEERING</button>
+<button data-command="Explain how an engine works with a detailed diagram.">MECHANICAL SYSTEMS</button>
 </div>
 </section>
 
 <section class="panel">
-<div class="panelTitle">VISUAL DISPLAY</div>
+<div class="panelTitle">VISUAL DEMONSTRATION SYSTEM</div>
+<div id="demo">
+<div id="demoTitle">TECHNICAL ANALYSIS</div>
+<div id="demoStage"></div>
+<button class="secondary" id="demoClear">CLEAR DEMONSTRATION</button>
+</div>
+</section>
+
+<section class="panel">
+<div class="panelTitle">VISUAL DISPLAY // IMAGE AND VIDEO REFERENCES</div>
 <div id="visual">VISUAL SYSTEM STANDBY.</div>
 </section>
 
@@ -257,429 +217,636 @@ stroke-dasharray:2 16;animation:travel 1s linear infinite
 
 <script>
 const API_URL='https://valor-api.jettimaster228.workers.dev/';
+const METAL_URL='https://open.spotify.com/playlist/37i9dQZF1EIXPMI1ZroByI';
+
 const $=id=>document.getElementById(id);
 
-let history=[];
-let memory=[];
-let busy=false;
-let muted=false;
-let handsFree=false;
-let recognition=null;
-let speaking=false;
-let demoToken=0;
+function loadJSON(k){
+try{return JSON.parse(localStorage.getItem(k))||[]}
+catch(e){return []}
+}
+
+let history=loadJSON('valorHistory');
+let memory=loadJSON('valorMemory');
+let busy=false,muted=false,unlocked=false;
+let handsFree=false,recognition=null,recActive=false;
+let speaking=false,convo=false,heard=false;
+let ignoreEnd=false,silent=0,rmode='off';
+
+function saveMem(){
+try{
+localStorage.setItem('valorHistory',JSON.stringify(history.slice(-40)));
+localStorage.setItem('valorMemory',JSON.stringify(memory.slice(-40)));
+}catch(e){}
+}
+
+function setState(s,t){
+document.body.className=s;
+$('status').textContent=t;
+}
 
 function addMessage(type,text){
- const el=document.createElement('div');
- el.className='message '+type;
- el.textContent=text;
- $('log').appendChild(el);
- $('log').scrollTop=$('log').scrollHeight;
+const el=document.createElement('div');
+el.className='message '+type;
+el.textContent=text;
+$('log').appendChild(el);
+$('log').scrollTop=$('log').scrollHeight;
 }
 
-function setState(state,label){
- document.body.className=state;
- $('status').textContent=label;
+function updateConnection(t){
+$('connection').textContent='CORE: '+t;
 }
+
+function setVoice(s){
+$('voiceState').textContent=s;
+$('voiceStatus').textContent='VOICE: '+s;
+}
+
+function unlockSpeech(){
+if(unlocked||!('speechSynthesis'in window))return;
+const u=new SpeechSynthesisUtterance(' ');
+u.volume=0;
+speechSynthesis.speak(u);
+unlocked=true;
+}
+
+document.addEventListener('touchstart',unlockSpeech,{passive:true});
+document.addEventListener('click',unlockSpeech);
 
 function loadVoices(){
- const voices=speechSynthesis.getVoices();
- const select=$('voiceSelect');
- const old=select.value;
- select.replaceChildren();
- const first=document.createElement('option');
- first.value='';
- first.textContent='AUTO: DEEPEST ENGLISH VOICE';
- select.appendChild(first);
- voices.forEach((v,i)=>{
-  const o=document.createElement('option');
-  o.value=i;
-  o.textContent=v.name+' ('+v.lang+')';
-  select.appendChild(o);
- });
- select.value=old;
+if(!('speechSynthesis'in window))return;
+const voices=speechSynthesis.getVoices();
+const select=$('voiceSelect');
+const previous=select.value;
+select.replaceChildren();
+const def=document.createElement('option');
+def.value='';
+def.textContent='AUTO: DEEPEST ENGLISH VOICE';
+select.appendChild(def);
+voices.forEach((v,i)=>{
+const o=document.createElement('option');
+o.value=i;
+o.textContent=v.name+' ('+v.lang+')';
+select.appendChild(o);
+});
+select.value=previous;
+}
+
+if('speechSynthesis'in window){
+loadVoices();
+speechSynthesis.onvoiceschanged=loadVoices;
 }
 
 function pickVoice(){
- const voices=speechSynthesis.getVoices();
- if($('voiceSelect').value!=='')
- return voices[Number($('voiceSelect').value)];
- const english=voices.filter(v=>v.lang.toLowerCase().startsWith('en'));
- const preferred=['Daniel','Aaron','Arthur','Alex','Fred','Oliver'];
- for(const name of preferred){
-  const found=english.find(v=>v.name.includes(name));
-  if(found)return found;
- }
- return english[0]||null;
+const voices=speechSynthesis.getVoices();
+const selected=$('voiceSelect').value;
+if(selected!==''&&voices[Number(selected)])return voices[Number(selected)];
+const english=voices.filter(v=>v.lang?.startsWith('en'));
+const preferred=['Daniel','Aaron','Arthur','Alex','Fred','Oliver'];
+for(const name of preferred){
+const found=english.find(v=>v.name.includes(name));
+if(found)return found;
+}
+return english[0]||null;
 }
 
 function speak(text){
- if(muted||!('speechSynthesis'in window))return;
- speechSynthesis.cancel();
- const parts=(text.match(/[^.!?]+[.!?]*/g)||[text]).map(x=>x.trim()).filter(Boolean);
- parts.forEach((part,i)=>{
-  const u=new SpeechSynthesisUtterance(part);
-  const voice=pickVoice();
-  if(voice)u.voice=voice;
-  u.rate=Number($('speed').value);
-  u.pitch=Number($('pitch').value);
-  if(i===0)u.onstart=()=>{
-   speaking=true;
-   $('voiceState').textContent='SPEAKING';
-   $('voiceStatus').textContent='VOICE: ACTIVE';
-   setState('speaking','SPEAKING');
-  };
-  if(i===parts.length-1)u.onend=()=>{
-   speaking=false;
-   $('voiceState').textContent='READY';
-   $('voiceStatus').textContent='VOICE: READY';
-   setState('','ONLINE');
-   resumeListening();
-  };
-  speechSynthesis.speak(u);
- });
+if(muted||!('speechSynthesis'in window))return;
+speechSynthesis.cancel();
+const voice=pickVoice();
+const parts=(text.replace(/[*_#`>~]/g,'').match(/[^.!?]+[.!?]*/g)||[text]).map(x=>x.trim()).filter(Boolean);
+parts.forEach((part,i)=>{
+const u=new SpeechSynthesisUtterance(part);
+u.rate=Number($('speed').value);
+u.pitch=Number($('pitch').value);
+if(voice)u.voice=voice;
+u.onstart=()=>{
+speaking=true;
+setVoice('SPEAKING');
+setState('speaking','SPEAKING');
+};
+u.onend=()=>{
+if(i===parts.length-1){
+speaking=false;
+setVoice('READY');
+if(!busy)setState('','ONLINE');
+resumeListening();
+}
+};
+u.onerror=()=>{
+speaking=false;
+resumeListening();
+};
+speechSynthesis.speak(u);
+});
 }
 
 function stopSpeech(){
- speechSynthesis.cancel();
- speaking=false;
- $('voiceState').textContent='STOPPED';
+if('speechSynthesis'in window)speechSynthesis.cancel();
+speaking=false;
+setVoice('STOPPED');
 }
+
+function localReply(text,line){
+stopSpeech();
+addMessage('me','YOU: '+text);
+addMessage('val','VALOR: '+line);
+speak(line);
+}
+
+/* DETAILED DIAGRAM ENGINE */
 
 function parseDiagram(text){
- const m=text.match(/DIAGRAM:\s*([^\n]+)/i);
- if(!m)return null;
- return m[1].split('|').map(step=>{
-  const parts=step.split('~');
-  const flow=(parts[1]||'').split('>').map(stage=>
-   stage.split('+').map(label=>{
-    label=label.trim();
-    const hot=label.startsWith('*');
-    label=label.replace(/^\*/,'').replace(/[\[\]()]/g,'').slice(0,22);
-    return label?{label,hot}:null;
-   }).filter(Boolean).slice(0,3)
-  ).filter(x=>x.length).slice(0,4);
-  return {text:parts[0].trim(),flow};
- }).filter(x=>x.text).slice(0,6);
+const match=text.match(/DIAGRAM:\s*([\s\S]*?)(?=\n(?:MEMORY|IMAGE|VIDEO):|$)/i);
+if(!match)return null;
+return match[1].split('|').map(x=>{
+const parts=x.split('~');
+return{
+title:parts[0]?.trim()||'SYSTEM PROCESS',
+flow:(parts[1]||'').split('>').map(y=>y.trim()).filter(Boolean)
+};
+}).filter(x=>x.flow.length>=2).slice(0,8);
 }
 
-function wrapLabel(label){
- if(label.length<=11)return[label];
- const words=label.split(/\s+/);
- if(words.length>1)return[
-  words[0].slice(0,11),
-  words.slice(1).join(' ').slice(0,11)
- ];
- return[label.slice(0,10)+'.'];
-}
+function createDiagram(steps){
+const ns='http://www.w3.org/2000/svg';
+const svg=document.createElementNS(ns,'svg');
+const width=Math.max(300,steps.length*125);
+svg.setAttribute('viewBox',`0 0 ${width} 105`);
+const defs=document.createElementNS(ns,'defs');
+defs.innerHTML=`
+<filter id="glow">
+<feGaussianBlur stdDeviation="3" result="blur"/>
+<feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter>`;
+svg.appendChild(defs);
 
-function makeDiagram(flow){
- const NS='http://www.w3.org/2000/svg';
- const nw=72,nh=38,gx=30,gy=12,pad=9;
- const cols=flow.length;
- const rows=Math.max(...flow.map(x=>x.length));
- const W=pad*2+cols*nw+(cols-1)*gx;
- const H=pad*2+rows*nh+(rows-1)*gy;
- const svg=document.createElementNS(NS,'svg');
- svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
- svg.setAttribute('class','dnSvg');
- const mk=(tag,attrs)=>{
-  const el=document.createElementNS(NS,tag);
-  Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));
-  return el;
- };
- const pos=flow.map((stage,c)=>{
-  const total=stage.length*nh+(stage.length-1)*gy;
-  return stage.map((item,r)=>({
-   x:pad+c*(nw+gx),
-   y:(H-total)/2+r*(nh+gy),
-   item
-  }));
- });
- for(let c=0;c<cols-1;c++){
-  pos[c].forEach(a=>pos[c+1].forEach(b=>{
-   const x1=a.x+nw,y1=a.y+nh/2;
-   const x2=b.x,y2=b.y+nh/2;
-   svg.appendChild(mk('line',{
-    x1,y1,x2:x2-5,y2,class:'dnArrow'
-   }));
-   const angle=Math.atan2(y2-y1,x2-x1);
-   const p1=[x2-8*Math.cos(angle-.45),y2-8*Math.sin(angle-.45)];
-   const p2=[x2-8*Math.cos(angle+.45),y2-8*Math.sin(angle+.45)];
-   svg.appendChild(mk('polygon',{
-    points:`${x2},${y2} ${p1.join(',')} ${p2.join(',')}`,
-    class:'dnHead'
-   }));
-  }));
- }
- pos.forEach(stage=>stage.forEach(o=>{
-  svg.appendChild(mk('rect',{
-   x:o.x,y:o.y,width:nw,height:nh,rx:5,
-   class:'dnBox'+(o.item.hot?' hot':'')
-  }));
-  wrapLabel(o.item.label).forEach((line,i,arr)=>{
-   const y=o.y+nh/2+(arr.length===1?3:i===0?-3:9);
-   const t=mk('text',{
-    x:o.x+nw/2,y,
-    class:'dnTxt'+(o.item.hot?' hot':'')
-   });
-   t.textContent=line;
-   svg.appendChild(t);
-  });
- }));
- return svg;
+steps.forEach((step,i)=>{
+const x=10+i*125;
+if(i){
+const line=document.createElementNS(ns,'line');
+line.setAttribute('x1',x-24);
+line.setAttribute('x2',x-5);
+line.setAttribute('y1',48);
+line.setAttribute('y2',48);
+svg.appendChild(line);
 }
+const rect=document.createElementNS(ns,'rect');
+rect.setAttribute('x',x);
+rect.setAttribute('y',25);
+rect.setAttribute('width',105);
+rect.setAttribute('height',46);
+rect.setAttribute('rx',6);
+if(step.startsWith('*'))rect.setAttribute('class','hot');
+svg.appendChild(rect);
 
-function hideDemo(){
- demoToken++;
- $('demo').style.display='none';
+const text=document.createElementNS(ns,'text');
+text.setAttribute('x',x+52);
+text.setAttribute('y',51);
+text.textContent=step.replace(/^\*/,'').slice(0,17);
+svg.appendChild(text);
+});
+return svg;
 }
 
 function showDemo(steps,title){
- const token=++demoToken;
- const stage=$('demoStage');
- stage.replaceChildren();
- $('demo').style.display='flex';
- $('demoTitle').textContent='TECHNICAL DEMONSTRATION // '+title.toUpperCase().slice(0,65);
- const NS='http://www.w3.org/2000/svg';
- const svg=document.createElementNS(NS,'svg');
- svg.id='demoSvg';
- stage.appendChild(svg);
+const stage=$('demoStage');
+stage.replaceChildren();
+$('demoTitle').textContent='TECHNICAL ANALYSIS // '+title.toUpperCase();
+$('demo').style.display='block';
 
- steps.forEach((s,i)=>{
-  const node=document.createElement('div');
-  node.className='dNode '+(i%2?'right':'left');
-  node.style.animationDelay=(i*.7)+'s';
-  const small=document.createElement('small');
-  small.textContent='SYSTEM SEQUENCE // '+(i+1);
-  node.appendChild(small);
-  if(s.flow.length>=2){
-   const box=document.createElement('div');
-   box.className='dDiag';
-   box.appendChild(makeDiagram(s.flow));
-   node.appendChild(box);
-  }
-  const text=document.createElement('span');
-  text.textContent=s.text;
-  node.appendChild(text);
-  stage.appendChild(node);
- });
- requestAnimationFrame(()=>{
-  requestAnimationFrame(()=>{
-   if(token!==demoToken)return;
-   svg.setAttribute('viewBox',`0 0 ${stage.offsetWidth} ${stage.offsetHeight}`);
-   const reactor=$('reactor').getBoundingClientRect();
-   const sr=stage.getBoundingClientRect();
-   const cx=reactor.left+reactor.width/2-sr.left;
-   const cy=0;
-   stage.querySelectorAll('.dNode').forEach((node,i)=>{
-    const x=node.offsetLeft+node.offsetWidth/2;
-    const y=node.offsetTop;
-    const d=`M${cx},${cy} C${cx},${y*.35} ${x},${y*.65} ${x},${y}`;
-    ['dGlow','dStr','dPulse'].forEach(cls=>{
-     const path=document.createElementNS(NS,'path');
-     path.setAttribute('d',d);
-     path.setAttribute('class',cls);
-     svg.appendChild(path);
-    });
-   });
-  });
- });
+steps.forEach((step,i)=>{
+const node=document.createElement('div');
+node.className='dNode';
+node.style.animationDelay=(i*.15)+'s';
+
+const label=document.createElement('small');
+label.textContent='SYSTEM STAGE '+(i+1);
+node.appendChild(label);
+
+const heading=document.createElement('strong');
+heading.textContent=step.title;
+node.appendChild(heading);
+
+if(step.flow.length){
+const diagram=document.createElement('div');
+diagram.className='diagram';
+diagram.appendChild(createDiagram(step.flow));
+node.appendChild(diagram);
 }
 
-$('demoClear').onclick=hideDemo;
+stage.appendChild(node);
+});
+}
+
+$('demoClear').onclick=()=>{
+$('demo').style.display='none';
+$('demoStage').replaceChildren();
+};
+
+function renderDiagram(text,question){
+const steps=parseDiagram(text);
+if(steps)showDemo(steps,question);
+}
+
+/* IMAGE AND VIDEO REFERENCES */
 
 function renderVisuals(text){
- const steps=parseDiagram(text);
- if(steps)showDemo(steps,window.lastAsk||'TECHNICAL ANALYSIS');
- const img=text.match(/\[IMAGE:\s*([^\]]+)\]/i);
- const vid=text.match(/\[VIDEO:\s*([^\]]+)\]/i);
- if(!img&&!vid)return;
- const visual=$('visual');
- visual.replaceChildren();
- if(img){
-  const a=document.createElement('a');
-  a.href='https://www.google.com/search?tbm=isch&q='+encodeURIComponent(img[1]);
-  a.target='_blank';a.rel='noopener';
-  a.textContent='SEARCH IMAGE REFERENCES: '+img[1];
-  visual.appendChild(a);
- }
- if(vid){
-  const a=document.createElement('a');
-  a.href='https://www.youtube.com/results?search_query='+encodeURIComponent(vid[1]);
-  a.target='_blank';a.rel='noopener';
-  a.textContent='SEARCH EDUCATIONAL VIDEO: '+vid[1];
-  visual.appendChild(a);
- }
+const visual=$('visual');
+visual.replaceChildren();
+
+const img=[...text.matchAll(/\[IMAGE:\s*([^\]]+)\]/gi)];
+const vid=[...text.matchAll(/\[VIDEO:\s*([^\]]+)\]/gi)];
+
+if(!img.length&&!vid.length){
+visual.textContent='NO VISUAL REFERENCES REQUESTED.';
+return;
 }
 
-async function fetchDiagram(question){
- try{
-  const prompt=
-  'Draw a detailed technical diagram for: '+question+
-  '. Reply ONLY in this format: DIAGRAM: step text ~ flow | step text ~ flow. Use 3 to 5 steps. Each flow uses > for sequence, + for connected parts and * for important components. Keep labels short.';
-  const r=await fetch(API_URL,{
-   method:'POST',
-   headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({messages:[{role:'user',content:prompt}]})
-  });
-  const d=await r.json();
-  if(d.reply){
-   const parsed=parseDiagram(d.reply);
-   if(parsed)showDemo(parsed,question);
-  }
- }catch(e){}
+img.forEach(m=>{
+const query=m[1].trim();
+const p=document.createElement('p');
+p.textContent='IMAGE REFERENCE: '+query;
+visual.appendChild(p);
+
+const a=document.createElement('a');
+a.href='https://commons.wikimedia.org/w/index.php?search='+encodeURIComponent(query)+'&title=Special:MediaSearch&type=image';
+a.target='_blank';
+a.rel='noopener';
+a.textContent='OPEN IMAGE REFERENCES';
+visual.appendChild(a);
+
+const b=document.createElement('a');
+b.href='https://www.google.com/search?tbm=isch&q='+encodeURIComponent(query);
+b.target='_blank';
+b.rel='noopener';
+b.textContent='MORE IMAGE RESULTS';
+visual.appendChild(b);
+});
+
+vid.forEach(m=>{
+const query=m[1].trim();
+const p=document.createElement('p');
+p.textContent='VIDEO REFERENCE: '+query;
+visual.appendChild(p);
+
+const a=document.createElement('a');
+a.href='https://www.youtube.com/results?search_query='+encodeURIComponent(query);
+a.target='_blank';
+a.rel='noopener';
+a.textContent='OPEN VIDEO REFERENCES';
+visual.appendChild(a);
+});
 }
+
+/* COMMAND ENGINE */
 
 async function ask(text){
- text=text.trim();
- if(!text||busy)return;
- stopSpeech();
- busy=true;
- $('send').disabled=true;
- $('aiState').textContent='PROCESSING';
- $('operationState').textContent='ACTIVE';
- window.lastAsk=text;
- hideDemo();
- addMessage('me','YOU: '+text);
- setState('thinking','PROCESSING COMMAND');
- const note=
- '\n\n[Display instruction: When explaining how something works, include a detailed step-by-step explanation and finish with a DIAGRAM: line. Use 3-5 steps. Each step must use step text ~ flow. Separate steps with |. Use > for sequence, + for connected components, and * before key components. Skip diagrams for small talk. Do not provide unsafe technical instructions.]';
- try{
-  const messages=[
-   ...history.slice(-20),
-   {role:'user',content:text+note}
-  ];
-  const r=await fetch(API_URL,{
-   method:'POST',
-   headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({messages})
-  });
-  const data=await r.json();
-  if(!r.ok)throw Error(data.error||'Request failed');
-  if(typeof data.reply!=='string'||!data.reply.trim())throw Error('Empty response');
-  const clean=data.reply.replace(/^\s*DIAGRAM:.*$/gim,'').trim();
-  history.push(
-   {role:'user',content:text},
-   {role:'assistant',content:clean}
-  );
-  history=history.slice(-40);
-  addMessage('val','VALOR: '+clean);
-  renderVisuals(data.reply);
-  if(!parseDiagram(data.reply)&&/\b(how|explain|diagram|show me|walk me through)\b/i.test(text)){
-   fetchDiagram(text);
-  }
-  $('connection').textContent='CORE: CONNECTED';
-  $('aiState').textContent='ONLINE';
-  $('operationState').textContent='READY';
-  speak(clean);
- }catch(e){
-  addMessage('error','SYSTEM ERROR: '+e.message);
-  $('connection').textContent='CORE: ERROR';
-  $('aiState').textContent='ERROR';
-  setState('','CONNECTION ERROR');
- }finally{
-  busy=false;
-  $('send').disabled=false;
- }
+text=text.trim();
+if(!text||busy)return;
+
+stopRecNow();
+unlockSpeech();
+
+busy=true;
+$('send').disabled=true;
+$('mic').disabled=true;
+$('aiState').textContent='PROCESSING';
+$('operationState').textContent='ACTIVE';
+
+addMessage('me','YOU: '+text);
+setState('thinking','PROCESSING COMMAND');
+updateConnection('CONTACTING CORE');
+
+const note=`
+[VALOR RESPONSE INSTRUCTIONS:
+Speak naturally, confidently, and intelligently.
+Maintain a stern but friendly personality.
+Provide detailed educational explanations.
+When explaining engineering, technology, mechanics, architecture, or science, provide detailed diagrams.
+End helpful technical explanations with a line in this exact format:
+DIAGRAM: step name ~ component > component > *key component | step name ~ component > component > result
+Use 3-6 steps where appropriate.
+For visual references, use:
+[IMAGE: subject]
+[VIDEO: subject]
+For small talk, do not add diagrams.
+Never read diagram or visual markers aloud.
+When the user shares a lasting preference or asks you to remember something, add:
+MEMORY: short fact
+]`;
+
+const memLine=memory.length?
+'\n[Relevant remembered information: '+memory.join('; ')+']':'';
+
+const past=history.slice(-20);
+while(past.length&&past[0].role!=='user')past.shift();
+
+const messages=[
+...past,
+{role:'user',content:text+memLine+note}
+];
+
+const controller=new AbortController();
+const timeout=setTimeout(()=>controller.abort(),45000);
+
+try{
+const response=await fetch(API_URL,{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({messages}),
+signal:controller.signal
+});
+
+const data=await response.json();
+if(!response.ok)throw new Error(data.error||'Request failed');
+if(typeof data.reply!=='string')throw new Error('Invalid response');
+
+const raw=data.reply;
+const clean=raw
+.replace(/\[(IMAGE|VIDEO):[^\]]*\]/gi,'')
+.replace(/^\s*(DIAGRAM|MEMORY):.*$/gim,'')
+.trim();
+
+const memMatches=[...raw.matchAll(/^\s*MEMORY:\s*(.+)$/gim)];
+memMatches.forEach(m=>{
+const fact=m[1].trim();
+if(fact&&!memory.some(x=>x.toLowerCase()===fact.toLowerCase())){
+memory.push(fact);
+}
+});
+
+history.push(
+{role:'user',content:text},
+{role:'assistant',content:clean}
+);
+
+history=history.slice(-40);
+memory=memory.slice(-40);
+saveMem();
+
+addMessage('val','VALOR: '+clean);
+renderVisuals(raw);
+renderDiagram(raw,text);
+
+updateConnection('CONNECTED');
+$('aiState').textContent='ONLINE';
+$('operationState').textContent='READY';
+
+busy=false;
+speak(clean);
+
+}catch(error){
+addMessage('error','SYSTEM ERROR: '+(error.name==='AbortError'?'Connection timed out.':error.message));
+updateConnection('ERROR');
+$('aiState').textContent='ERROR';
+setState('','CONNECTION ERROR');
+}finally{
+clearTimeout(timeout);
+busy=false;
+$('send').disabled=false;
+$('mic').disabled=false;
+resumeListening();
+}
 }
 
+/* LIGHT CONTROL */
+
+async function lightsCmd(action){
+try{
+const r=await fetch(API_URL,{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({action})
+});
+const d=await r.json();
+if(!r.ok||!d.ok)throw new Error(d.error||'Light command failed');
+localReply('Light command',action==='on'?'Lights on.':'Lights off.');
+}catch(e){
+addMessage('error','LIGHT CONTROL: '+e.message);
+}
+}
+
+/* BUTTONS */
+
 $('send').onclick=()=>{
- const t=$('typed').value.trim();
- if(!t)return;
- $('typed').value='';
- ask(t);
+const text=$('typed').value.trim();
+if(!text||busy)return;
+$('typed').value='';
+ask(text);
 };
+
 $('typed').addEventListener('keydown',e=>{
- if(e.key==='Enter')$('send').click();
+if(e.key==='Enter'){
+e.preventDefault();
+$('send').click();
+}
 });
 
 $('mute').onclick=()=>{
- muted=true;stopSpeech();
- $('voiceState').textContent='MUTED';
+muted=true;
+stopSpeech();
+setVoice('MUTED');
 };
+
 $('unmute').onclick=()=>{
- muted=false;$('voiceState').textContent='READY';
+muted=false;
+setVoice('READY');
 };
+
 $('stop').onclick=stopSpeech;
+
 $('testVoice').onclick=()=>{
- speak('I am VALOR. Systems are operational. State your command.');
+if(muted){
+addMessage('error','Unmute VALOR before testing.');
+return;
+}
+speak('I am VALOR. Systems are operational. State your command.');
 };
 
 document.querySelectorAll('[data-command]').forEach(b=>{
- b.onclick=()=>ask(b.dataset.command);
+b.onclick=()=>ask(b.dataset.command);
 });
+
+/* HANDS FREE */
 
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 
-function resumeListening(){
- if(handsFree&&!busy&&!speaking){
-  setTimeout(()=>{
-   if(handsFree&&!busy&&!speaking)startListening();
-  },700);
- }
+function refreshMic(){
+$('mic').textContent=handsFree?'HANDS-FREE ON // TAP TO STOP':'START HANDS-FREE MODE';
+$('micState').textContent=handsFree?'LISTENING':'OFF';
+$('hint').textContent=handsFree?'SAY HEY VALOR ANYTIME':'TAP THE REACTOR TO START // THEN JUST TALK';
 }
 
-function startListening(){
- if(!recognition||!handsFree||busy||speaking)return;
- try{recognition.start()}catch(e){}
+function stopRecNow(){
+if(!recognition)return;
+if(recActive)ignoreEnd=true;
+try{recognition.abort()}catch(e){}
+}
+
+function startRec(){
+if(!SR||!handsFree||busy||speaking)return;
+if(recActive)stopRecNow();
+try{recognition.start()}catch(e){}
+}
+
+function resumeListening(){
+if(handsFree&&!busy&&!speaking){
+setTimeout(startRec,700);
+}
 }
 
 function toggleHandsFree(){
- if(!SR){
-  addMessage('error','Voice input is unavailable in this browser.');
-  return;
- }
- if(handsFree){
-  handsFree=false;
-  recognition.stop();
-  $('mic').textContent='START HANDS-FREE MODE';
-  $('micState').textContent='OFF';
-  setState('','ONLINE');
-  return;
- }
- handsFree=true;
- recognition=new SR();
- recognition.lang='en-US';
- recognition.continuous=false;
- recognition.interimResults=false;
- recognition.onstart=()=>{
-  $('micState').textContent='LISTENING';
-  setState('listening','LISTENING');
- };
- recognition.onresult=e=>{
-  const text=e.results[e.results.length-1][0].transcript.trim();
-  if(text)ask(text);
- };
- recognition.onerror=e=>{
-  if(e.error!=='aborted')addMessage('error','MICROPHONE: '+e.error);
- };
- recognition.onend=()=>resumeListening();
- startListening();
- $('mic').textContent='HANDS-FREE ON // TAP TO STOP';
+unlockSpeech();
+if(!SR){
+addMessage('error','Speech recognition is unavailable in this browser.');
+return;
 }
+handsFree=!handsFree;
+if(!handsFree){
+stopRecNow();
+setState('','ONLINE');
+}else{
+stopSpeech();
+startRec();
+}
+refreshMic();
+}
+
+if(SR){
+recognition=new SR();
+recognition.lang='en-US';
+recognition.continuous=true;
+recognition.interimResults=false;
+
+recognition.onstart=()=>{
+recActive=true;
+setState('listening','LISTENING');
+};
+
+recognition.onresult=e=>{
+const result=e.results[e.results.length-1];
+const text=result[0].transcript.trim();
+if(!text)return;
+
+if(/\b(?:stop listening|goodbye valor|go to sleep)\b/i.test(text)){
+handsFree=false;
+refreshMic();
+stopRecNow();
+localReply(text,'Standing by. Say hey Valor when you need me.');
+return;
+}
+
+ask(text);
+};
+
+recognition.onerror=e=>{
+if(e.error!=='aborted'){
+addMessage('error','MICROPHONE: '+e.error);
+}
+};
+
+recognition.onend=()=>{
+recActive=false;
+if(ignoreEnd){
+ignoreEnd=false;
+return;
+}
+resumeListening();
+};
 
 $('mic').onclick=toggleHandsFree;
-$('reactor').onclick=toggleHandsFree;
-
-function initialize(){
- loadVoices();
- speechSynthesis.onvoiceschanged=loadVoices;
- fetch(API_URL)
- .then(r=>{
-  if(r.ok||r.status===405){
-   $('connection').textContent='CORE: READY';
-   $('aiState').textContent='READY';
-   setState('','ONLINE');
-  }else throw Error();
- })
- .catch(()=>{
-  $('connection').textContent='CORE: CHECK WORKER';
-  $('aiState').textContent='OFFLINE';
-  setState('','CONNECTION WARNING');
- });
- $('voiceState').textContent='BROWSER ENGINE';
+$('reactorTap').onclick=toggleHandsFree;
+}else{
+$('mic').disabled=true;
+$('micState').textContent='UNAVAILABLE';
 }
+
+function updateClock(){
+const now=new Date();
+const time=now.toLocaleTimeString('en-US',{
+hour:'numeric',
+minute:'2-digit',
+timeZone:'America/Chicago'
+}).split(/\s+/);
+
+$('clockTime').textContent=time[0];
+$('clockSub').textContent=time[1]||'';
+
+$('clockLabel').textContent=now.toLocaleDateString('en-US',{
+weekday:'short',
+month:'short',
+day:'numeric',
+timeZone:'America/Chicago'
+}).replace(/,/g,'').toUpperCase();
+
+$('timeRing').style.setProperty('--p',now.getSeconds()/60*100);
+}
+
+function wxName(c){
+if(c===0)return 'CLEAR';
+if(c<=2)return 'P.CLOUDY';
+if(c===3)return 'CLOUDY';
+if(c===45||c===48)return 'FOG';
+if(c<=57)return 'DRIZZLE';
+if(c<=67)return 'RAIN';
+if(c<=77)return 'SNOW';
+if(c<=82)return 'SHOWERS';
+if(c<=86)return 'SNOW';
+if(c>=95)return 'STORM';
+return '--';
+}
+
+async function updateWeather(){
+try{
+const url='https://api.open-meteo.com/v1/forecast?latitude=29.69&longitude=-95.90&current=temperature_2m,weather_code&temperature_unit=fahrenheit&timezone=America%2FChicago';
+const r=await fetch(url);
+const d=await r.json();
+
+const temp=Math.round(d.current.temperature_2m);
+$('wxTemp').textContent=temp+'°';
+$('wxCond').textContent=wxName(d.current.weather_code);
+$('wxRing').style.setProperty('--p',Math.max(5,Math.min(100,(temp-20)/90*100)));
+}catch(e){
+$('wxCond').textContent='OFFLINE';
+}
+}
+
+/* STARTUP */
+
+async function initialize(){
+setState('thinking','INITIALIZING');
+updateConnection('CHECKING');
+
+try{
+const r=await fetch(API_URL);
+if(r.status===405||r.ok){
+updateConnection('READY');
+$('aiState').textContent='READY';
+setState('','ONLINE');
+}else{
+throw new Error('Worker unavailable');
+}
+}catch(e){
+updateConnection('CHECK WORKER');
+$('aiState').textContent='OFFLINE';
+setState('','CONNECTION WARNING');
+}
+
+setVoice('BROWSER ENGINE');
+loadVoices();
+
+if(memory.length||history.length){
+addMessage('val','VALOR: Memory online. '+memory.length+' stored facts available.');
+}
+}
+
+updateClock();
+setInterval(updateClock,1000);
+updateWeather();
+setInterval(updateWeather,600000);
 initialize();
+
 </script>
 </body>
 </html>
