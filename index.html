@@ -364,7 +364,6 @@ let recActive=false;
 let speaking=false;
 let ignoreEnd=false;
 
-/* STORAGE */
 function saveMem() {
   try {
     localStorage.setItem('valorHistory',JSON.stringify(history.slice(-40)));
@@ -372,7 +371,6 @@ function saveMem() {
   } catch(error) {}
 }
 
-/* STATUS */
 function setState(state,message) {
   document.body.className=state;
   $('status').textContent=message;
@@ -517,11 +515,14 @@ function svgElement(type,attrs={}) {
 
 function drawTechnicalImage(data) {
   clearReactorDrawing();
-  if(!data||!Array.isArray(data.elements))return;
+
+  if(!data||!Array.isArray(data.elements))return false;
 
   const allowed=[
     'path','line','circle','rect','ellipse','polygon','polyline','text'
   ];
+
+  let drawn=0;
 
   data.elements.slice(0,100).forEach((item,index)=>{
     if(!item||!allowed.includes(item.type))return;
@@ -541,87 +542,119 @@ function drawTechnicalImage(data) {
 
     element.style.animationDelay=(index*.045)+'s';
     drawing.appendChild(element);
+    drawn++;
   });
 
-  setState('thinking','HOLOGRAPHIC PROJECTION ACTIVE');
+  if(drawn) {
+    setState('thinking','HOLOGRAPHIC PROJECTION ACTIVE');
+    return true;
+  }
+
+  return false;
 }
 
-/* PARSE DRAW JSON, INCLUDING NESTED OBJECTS */
-function parseDiagram(text) {
-  const match=/DRAW:\s*/i.exec(text);
-  if(!match)return null;
+/*
+  DRAWING RESPONSE EXTRACTION
 
-  const jsonStart=text.indexOf('{',match.index+match[0].length);
+  Supports:
+  DRAW: {...}
+
+  DRAW:
+  ```json
+  {...}
+  ```
+
+  Also supports JSON objects embedded in surrounding prose.
+*/
+function extractDiagram(text) {
+  if(typeof text!=='string')return null;
+
+  const marker=/\bDRAW\s*:/i.exec(text);
+  if(!marker)return null;
+
+  let start=marker.index+marker[0].length;
+
+  while(start<text.length&&/\s/.test(text[start]))start++;
+
+  // Skip an optional Markdown JSON code fence.
+  if(text.slice(start,start+3)==='```') {
+    const newline=text.indexOf('\n',start);
+    if(newline!==-1)start=newline+1;
+  }
+
+  const jsonStart=text.indexOf('{',start);
   if(jsonStart===-1)return null;
 
   let depth=0;
   let inString=false;
   let escaped=false;
 
-  for(let index=jsonStart;index<text.length;index++) {
-    const character=text[index];
+  for(let i=jsonStart;i<text.length;i++) {
+    const ch=text[i];
 
     if(inString) {
       if(escaped)escaped=false;
-      else if(character==='\\')escaped=true;
-      else if(character==='"')inString=false;
+      else if(ch==='\\')escaped=true;
+      else if(ch==='"')inString=false;
       continue;
     }
 
-    if(character==='"')inString=true;
-    else if(character==='{')depth++;
-    else if(character==='}') {
+    if(ch==='"')inString=true;
+    else if(ch==='{')depth++;
+    else if(ch==='}') {
       depth--;
+
       if(depth===0) {
+        const candidate=text.slice(jsonStart,i+1);
+
         try {
-          return JSON.parse(text.slice(jsonStart,index+1));
+          const parsed=JSON.parse(candidate);
+          if(parsed&&Array.isArray(parsed.elements)) {
+            return {
+              data:parsed,
+              start:marker.index,
+              end:i+1
+            };
+          }
         } catch(error) {
-          console.warn('Drawing JSON invalid:',error);
-          return null;
+          console.warn('Drawing JSON could not be parsed:',error);
         }
+
+        return null;
       }
     }
   }
+
   return null;
 }
 
-function renderDiagram(text) {
-  const data=parseDiagram(text);
-  if(data)drawTechnicalImage(data);
+function parseDiagram(text) {
+  const result=extractDiagram(text);
+  return result?result.data:null;
 }
 
-/* REMOVE DRAW PAYLOAD BEFORE DISPLAY OR SPEECH */
+function renderDiagram(text) {
+  const result=extractDiagram(text);
+  if(!result)return false;
+  return drawTechnicalImage(result.data);
+}
+
+/*
+  Remove only the drawing payload.
+  Keep all explanation before and after the drawing.
+*/
 function stripDrawingPayload(text) {
-  const match=/DRAW:\s*/i.exec(text);
-  if(!match)return text;
+  const result=extractDiagram(text);
+  if(!result)return text;
 
-  const jsonStart=text.indexOf('{',match.index+match[0].length);
-  if(jsonStart===-1)return text.slice(0,match.index);
+  const before=text.slice(0,result.start);
+  const after=text.slice(result.end);
 
-  let depth=0;
-  let inString=false;
-  let escaped=false;
+  const cleaned=(before+'\n'+after)
+    .replace(/```(?:json)?\s*```/gi,'')
+    .trim();
 
-  for(let index=jsonStart;index<text.length;index++) {
-    const character=text[index];
-
-    if(inString) {
-      if(escaped)escaped=false;
-      else if(character==='\\')escaped=true;
-      else if(character==='"')inString=false;
-      continue;
-    }
-
-    if(character==='"')inString=true;
-    else if(character==='{')depth++;
-    else if(character==='}') {
-      depth--;
-      if(depth===0) {
-        return text.slice(0,match.index)+text.slice(index+1);
-      }
-    }
-  }
-  return text.slice(0,match.index);
+  return cleaned;
 }
 
 /* OPTIONAL DRAWING TEST */
@@ -699,7 +732,6 @@ function renderVisuals(text) {
 
 /* COMMAND ENGINE */
 async function ask(text) {
-  // Accept a passed command or read directly from the input.
   if(typeof text!=='string')text=$('typed').value;
 
   text=text.trim();
@@ -710,7 +742,6 @@ async function ask(text) {
   }
   if(busy)return;
 
-  // Capture first, then clear the field.
   $('typed').value='';
 
   stopRecNow();
@@ -733,13 +764,19 @@ Speak naturally, confidently, and intelligently.
 Maintain a stern but friendly personality.
 Provide detailed educational explanations.
 
-When explaining engineering, technology, mechanics,
-architecture, or science, provide detailed drawings.
-
 DRAWING PROTOCOL:
 
-When an actual drawing is requested, return a valid
-JSON drawing specification using:
+When the user requests a diagram, drawing, illustration,
+engineering drawing, mechanical drawing, or asks to
+explain something visually, generate a real illustration.
+
+The drawing must appear inside the central VALOR Arc Reactor.
+
+IMPORTANT RESPONSE FORMAT:
+
+Always provide a short natural-language explanation FIRST.
+
+Then provide the drawing specification using this exact format:
 
 DRAW: {"title":"ENGINE ASSEMBLY","elements":[
 {"type":"path","attrs":{"d":"M50 100 L90 65 L130 100"}},
@@ -749,18 +786,24 @@ DRAW: {"title":"ENGINE ASSEMBLY","elements":[
 {"type":"text","attrs":{"x":90,"y":225},"text":"ENGINE CORE"}
 ]}
 
-Drawing requirements:
+STRICT DRAWING REQUIREMENTS:
+
+- The DRAW: marker must be written exactly as shown.
+- The JSON must be valid JSON.
+- Do not wrap the JSON in Markdown code fences.
+- Include an elements array.
 - Use a 270 x 270 coordinate system.
 - Use at least 15 elements for substantial drawings.
+- Use paths, lines, circles, rectangles, ellipses, polygons,
+  polylines, and text labels.
 - Create recognizable actual illustrations, not generic flowcharts.
 - Use connected shapes and detailed outlines.
-- Use red holographic outlines and glowing details.
-- Keep illustrations within the reactor boundaries.
 - Include component labels where appropriate.
+- Keep illustrations within the reactor boundaries.
 - Do not invent engineering specifications.
-- Never read DRAW data aloud.
-
-Never create flowchart boxes at the bottom of the page.
+- Never put step-by-step flowchart boxes at the bottom of the page.
+- Never read the DRAW JSON aloud.
+- Do not omit the explanation before the DRAW payload.
 
 For normal conversation, do not generate drawings.
 
@@ -796,6 +839,7 @@ MEMORY: short fact
     });
 
     let data;
+
     try {
       data=await response.json();
     } catch(error) {
@@ -803,44 +847,87 @@ MEMORY: short fact
     }
 
     if(!response.ok)throw new Error(data.error||'Request failed');
-    if(typeof data.reply!=='string')throw new Error('Invalid response from VALOR server.');
+    if(typeof data.reply!=='string') {
+      throw new Error('Invalid response from VALOR server.');
+    }
 
     const raw=data.reply;
 
-    // Render the drawing before removing its JSON from the response.
-    renderDiagram(raw);
+    // Extract and render the drawing before cleaning the text.
+    const diagram=extractDiagram(raw);
+    let drawingRendered=false;
+
+    if(diagram) {
+      drawingRendered=drawTechnicalImage(diagram.data);
+      console.log(
+        'VALOR drawing:',
+        diagram.data.title||'Untitled',
+        'Elements:',
+        diagram.data.elements.length,
+        'Rendered:',
+        drawingRendered
+      );
+    }
+
+    // Keep visual reference processing separate from drawing processing.
     renderVisuals(raw);
 
+    // Remove only the JSON drawing payload.
     const withoutDrawing=stripDrawingPayload(raw);
+
     const clean=withoutDrawing
       .replace(/\[(IMAGE|VIDEO):[^\]]*\]/gi,'')
       .replace(/^\s*MEMORY:.*$/gim,'')
+      .replace(/```(?:json)?/gi,'')
       .trim();
 
+    // Save memory instructions separately.
     const memoryMatches=[...raw.matchAll(/^\s*MEMORY:\s*(.+)$/gim)];
+
     memoryMatches.forEach(match=>{
       const fact=match[1].trim();
+
       if(fact&&!memory.some(item=>item.toLowerCase()===fact.toLowerCase())) {
         memory.push(fact);
       }
     });
 
+    // Prevent an empty response if the AI sends drawing data only.
+    let finalReply=clean;
+
+    if(!finalReply) {
+      if(drawingRendered) {
+        finalReply='Holographic projection complete. '+(
+          diagram.data.title
+            ?diagram.data.title+' has been rendered inside the Arc Reactor.'
+            :'The technical illustration has been rendered inside the Arc Reactor.'
+        );
+      } else if(diagram) {
+        finalReply='The drawing specification was received, but its elements could not be rendered. Please try requesting the diagram again.';
+      } else {
+        finalReply='The command was received, but VALOR returned no readable response. Please try again.';
+      }
+    }
+
     history.push(
       {role:'user',content:text},
-      {role:'assistant',content:clean}
+      {role:'assistant',content:finalReply}
     );
+
     history=history.slice(-40);
     memory=memory.slice(-40);
     saveMem();
 
-    addMessage('val','VALOR: '+(clean||'Holographic projection complete.'));
+    addMessage('val','VALOR: '+finalReply);
+
     updateConnection('CONNECTED');
     $('aiState').textContent='ONLINE';
     $('operationState').textContent='READY';
 
     busy=false;
-    if(clean)speak(clean);
-    else setState('','ONLINE');
+    speak(finalReply);
+
+    if(!finalReply||muted)setState('','ONLINE');
 
   } catch(error) {
     addMessage('error','SYSTEM ERROR: '+(
@@ -848,6 +935,7 @@ MEMORY: short fact
         ?'Connection timed out.'
         :error.message
     ));
+
     updateConnection('ERROR');
     $('aiState').textContent='ERROR';
     setState('','CONNECTION ERROR');
@@ -906,7 +994,9 @@ function refreshMic() {
   $('mic').textContent=handsFree
     ?'HANDS-FREE ON // TAP TO STOP'
     :'START HANDS-FREE MODE';
+
   $('micState').textContent=handsFree?'LISTENING':'OFF';
+
   $('hint').textContent=handsFree
     ?'SAY HEY VALOR ANYTIME'
     :'TAP THE REACTOR TO START // THEN JUST TALK';
@@ -930,12 +1020,14 @@ function resumeListening() {
 
 function toggleHandsFree() {
   unlockSpeech();
+
   if(!SR) {
     addMessage('error','Speech recognition is unavailable in this browser.');
     return;
   }
 
   handsFree=!handsFree;
+
   if(!handsFree) {
     stopRecNow();
     setState('','ONLINE');
@@ -943,6 +1035,7 @@ function toggleHandsFree() {
     stopSpeech();
     startRec();
   }
+
   refreshMic();
 }
 
@@ -960,6 +1053,7 @@ if(SR) {
   recognition.onresult=event=>{
     const result=event.results[event.results.length-1];
     const text=result[0].transcript.trim();
+
     if(!text)return;
 
     if(/\b(?:stop listening|goodbye valor|go to sleep)\b/i.test(text)) {
@@ -969,6 +1063,7 @@ if(SR) {
       localReply(text,'Standing by. Say hey Valor when you need me.');
       return;
     }
+
     ask(text);
   };
 
@@ -980,15 +1075,18 @@ if(SR) {
 
   recognition.onend=()=>{
     recActive=false;
+
     if(ignoreEnd) {
       ignoreEnd=false;
       return;
     }
+
     resumeListening();
   };
 
   $('mic').onclick=toggleHandsFree;
   $('reactorTap').onclick=toggleHandsFree;
+
 } else {
   $('mic').disabled=true;
   $('micState').textContent='UNAVAILABLE';
@@ -997,14 +1095,21 @@ if(SR) {
 /* CLOCK */
 function updateClock() {
   const now=new Date();
+
   const time=now.toLocaleTimeString('en-US',{
-    hour:'numeric',minute:'2-digit',timeZone:'America/Chicago'
+    hour:'numeric',
+    minute:'2-digit',
+    timeZone:'America/Chicago'
   }).split(/\s+/);
 
   $('clockTime').textContent=time[0];
   $('clockSub').textContent=time[1]||'';
+
   $('clockLabel').textContent=now.toLocaleDateString('en-US',{
-    weekday:'short',month:'short',day:'numeric',timeZone:'America/Chicago'
+    weekday:'short',
+    month:'short',
+    day:'numeric',
+    timeZone:'America/Chicago'
   }).replace(/,/g,'').toUpperCase();
 
   $('timeRing').style.setProperty('--p',now.getSeconds()/60*100);
@@ -1028,16 +1133,20 @@ function wxName(code) {
 async function updateWeather() {
   try {
     const url='https://api.open-meteo.com/v1/forecast?latitude=29.69&longitude=-95.90&current=temperature_2m,weather_code&temperature_unit=fahrenheit&timezone=America%2FChicago';
+
     const response=await fetch(url);
     if(!response.ok)throw new Error('Weather unavailable');
 
     const data=await response.json();
     const temperature=Math.round(data.current.temperature_2m);
+
     $('wxTemp').textContent=temperature+'°';
     $('wxCond').textContent=wxName(data.current.weather_code);
+
     $('wxRing').style.setProperty(
       '--p',Math.max(5,Math.min(100,(temperature-20)/90*100))
     );
+
   } catch(error) {
     $('wxCond').textContent='OFFLINE';
   }
@@ -1050,6 +1159,7 @@ async function initialize() {
 
   try {
     const response=await fetch(API_URL);
+
     if(response.status===405||response.ok) {
       updateConnection('READY');
       $('aiState').textContent='READY';
@@ -1057,6 +1167,7 @@ async function initialize() {
     } else {
       throw new Error('Worker unavailable');
     }
+
   } catch(error) {
     updateConnection('CHECK WORKER');
     $('aiState').textContent='OFFLINE';
@@ -1073,8 +1184,10 @@ async function initialize() {
 
 updateClock();
 setInterval(updateClock,1000);
+
 updateWeather();
 setInterval(updateWeather,600000);
+
 initialize();
 
 /* TEST: Run testReactorDrawing() from the browser console. */
