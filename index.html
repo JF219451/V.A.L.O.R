@@ -179,6 +179,9 @@ button.secondary{background:#270000}
 <script>
 const API_URL = 'https://valor-api.jettimaster228.workers.dev/';
 const METAL_URL = 'https://open.spotify.com/playlist/37i9dQZF1EIXPMI1ZroByI';
+// The lights run through your same Valor worker, so nothing to paste here.
+const LIGHTS_URL = API_URL;
+const LIGHTS = /\b(?:turn|switch|shut|put)\b.*\blights?\b.*\b(on|off)\b|\b(?:turn|switch|shut)\s+(on|off)\b.*\blights?\b|\blights?\s+(on|off)\b/i;
 const WAKE = /\b(?:hey|hay|hi|okay|ok)\s+(?:valor|valer|baylor|bailor|vallor|valore|vaylor)\b/i;
 const DADDY = /wake\s*up.{0,20}(daddy|daddies|dad|papa).{0,6}(home|here)|daddy'?s\s+home/i;
 const STOPWORDS = /\b(goodbye valor|good bye valor|stop listening|that is all|that's all|go to sleep)\b/i;
@@ -438,6 +441,21 @@ function wakeUp(text){
   localReply(text, 'Welcome home. Took you long enough. Tap the red button and let us get some metal going.');
 }
 
+/* ---------- GOVEE LIGHTS ---------- */
+async function lightsCmd(text, action){
+  if (!LIGHTS_URL){ localReply(text, 'My light controls are not connected yet.'); return; }
+  try {
+    const r = await fetch(LIGHTS_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action})});
+    const d = await r.json();
+    if (!r.ok || !d.ok) throw new Error(d.error || 'Govee refused the command');
+    if (!d.count) throw new Error('No lights found on your Govee account');
+    localReply(text, action === 'on' ? 'Lights on.' : 'Lights off.');
+  } catch (e){
+    localReply(text, 'I could not reach the lights.');
+    addMessage('error', 'LIGHTS: ' + e.message);
+  }
+}
+
 /* ---------- DIAGRAM BACKUP REQUEST ---------- */
 async function fetchDiagram(q){
   try {
@@ -455,6 +473,8 @@ async function ask(text){
   stopRecNow();
   if (DADDY.test(text)){ wakeUp(text); return; }
   if (FORGET.test(text)){ memory = []; history = []; saveMem(); localReply(text, 'Memory wiped. Fresh start. Try not to get sentimental.'); return; }
+  const lm = text.match(LIGHTS);
+  if (lm){ lightsCmd(text, (lm[1] || lm[2] || lm[3]).toLowerCase()); return; }
   unlockSpeech();
   stopSpeech();
   busy = true;
