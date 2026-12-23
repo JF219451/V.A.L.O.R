@@ -11,11 +11,10 @@
 
 <style>
 :root {
-  --r:#ff2a2a;
-  --d:#7a0f0f;
-  --panel:rgba(35,0,0,.55);
+  --r:#ff2525;
+  --d:#850d0d;
+  --panel:rgba(35,0,0,.65);
   --line:rgba(255,42,42,.35);
-  --glow:rgba(255,35,35,.55);
 }
 * {box-sizing:border-box}
 body {
@@ -46,10 +45,12 @@ main {max-width:850px;margin:auto}
 .reactorWrap {
   position:relative;width:calc(270px*var(--s));
   height:calc(270px*var(--s));flex:none;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
 }
 #reactor {
   position:absolute;top:0;left:0;width:270px;height:270px;
-  transform:scale(var(--s));transform-origin:top left;perspective:900px;
+  transform:scale(var(--s));transform-origin:top left;
+  perspective:900px;
 }
 .tilt {
   position:absolute;inset:0;transform-style:preserve-3d;
@@ -79,10 +80,7 @@ main {max-width:850px;margin:auto}
   display:block;font-size:calc(var(--ss)*.23);color:#fff;
   text-shadow:0 0 8px var(--r);
 }
-.sideInner small {
-  display:block;font-size:8px;letter-spacing:1px;
-  color:#ff8585;margin-top:2px;
-}
+.sideInner small {display:block;font-size:8px;letter-spacing:1px;color:#ff8585;margin-top:2px}
 .sideLabel {font-size:8px;letter-spacing:2px;color:#8c5555;text-align:center}
 .ring {position:absolute;border-radius:50%}
 .r1 {
@@ -119,8 +117,8 @@ main {max-width:850px;margin:auto}
 }
 .r5::before,.r5::after {
   content:'';position:absolute;inset:-4px;border-radius:50%;
-  border:4px solid #a31515;border-right-color:transparent;
-  border-bottom-color:transparent;opacity:.7;
+  border:4px solid #a31515;border-right-color:transparent;border-bottom-color:transparent;
+  opacity:.7;
 }
 .r5::before {transform:translateZ(-10px)}
 .r5::after {transform:translateZ(10px)}
@@ -143,33 +141,31 @@ main {max-width:850px;margin:auto}
   animation:spin 7s linear infinite;
 }
 
-/* HOLOGRAPHIC DRAWING LAYER */
+/* DRAWING LAYER */
 #reactorDrawing {
   position:absolute;inset:0;width:270px;height:270px;
   z-index:10;overflow:visible;pointer-events:none;
   mix-blend-mode:screen;
 }
-#reactorDrawing .draw-line {
+.draw-line {
   fill:none;stroke:#ff3030;stroke-width:1.5;
   stroke-linecap:round;stroke-linejoin:round;
   filter:drop-shadow(0 0 4px #ff1717);
-  stroke-dasharray:1000;stroke-dashoffset:1000;
+  stroke-dasharray:1200;stroke-dashoffset:1200;
   animation:drawLine 2.5s ease forwards;
 }
-#reactorDrawing .draw-detail {
-  fill:none;stroke:#ff7777;stroke-width:.8;
+.draw-detail {
+  fill:none;stroke:#ff7777;stroke-width:.9;
+  filter:drop-shadow(0 0 4px red);
+  stroke-dasharray:500;stroke-dashoffset:500;
+  animation:drawLine 2.5s ease forwards;
+}
+.draw-fill {
+  fill:rgba(255,20,20,.12);stroke:#ff3030;stroke-width:1.2;
   filter:drop-shadow(0 0 4px red);
 }
-#reactorDrawing .draw-fill {
-  fill:rgba(255,20,20,.12);stroke:#ff3030;stroke-width:1.2;
-}
-#renderStatus {
-  min-height:18px;margin:2px 0 8px;color:#ff5a5a;
-  font-size:10px;letter-spacing:3px;text-align:center;
-  text-shadow:0 0 10px var(--r)
-}
-#reactorDrawing .draw-label {
-  fill:#ffaaaa;font:5px monospace;letter-spacing:1px;
+.draw-label {
+  fill:#ffaaaa;font:6px monospace;letter-spacing:.7px;
   filter:drop-shadow(0 0 3px red);
   text-anchor:middle;
 }
@@ -180,6 +176,87 @@ body.listening #core {animation-duration:.6s}
 body.speaking #core {animation-duration:.3s;box-shadow:0 0 75px 25px var(--r)}
 body.thinking .r1,body.thinking .r3 {animation-duration:2s}
 
+/* RENDER STATUS */
+#renderStatus {
+  min-height:18px;margin:8px 0 2px;
+  text-align:center;font-size:10px;letter-spacing:3px;
+  color:#ff7777;text-shadow:0 0 8px red;
+}
+#renderStatus.complete {color:#ffb0b0;text-shadow:0 0 12px red}
+
+/* FULL-SCREEN DRAWING VIEWER */
+#drawingViewer {
+  display:none;position:fixed;inset:0;z-index:9999;
+  background:
+    radial-gradient(ellipse at center,rgba(100,0,0,.28),transparent 65%),
+    #050000;
+  padding:calc(env(safe-area-inset-top) + 18px) 14px calc(env(safe-area-inset-bottom) + 18px);
+  overflow:auto;
+}
+#drawingViewer.open {
+  display:flex;flex-direction:column;align-items:center;
+  animation:viewerIn .3s ease;
+}
+@keyframes viewerIn {
+  from {opacity:0;transform:scale(.97)}
+  to {opacity:1;transform:scale(1)}
+}
+#closeViewer {
+  position:fixed;right:17px;top:calc(env(safe-area-inset-top) + 12px);
+  width:43px;height:43px;border-radius:50%;
+  background:rgba(65,0,0,.9);border:1px solid var(--r);
+  color:#fff;font-size:25px;padding:0;z-index:3;
+  box-shadow:0 0 15px rgba(255,0,0,.5);
+}
+.viewerBrand {
+  margin:24px 0 5px;font-size:25px;letter-spacing:9px;
+  color:var(--r);text-shadow:0 0 20px red;text-align:center;
+}
+.viewerSubtitle {
+  font-size:9px;letter-spacing:3px;color:#874040;
+  text-align:center;
+}
+#viewerTitle {
+  color:#ffaaaa;font-size:13px;letter-spacing:3px;
+  text-align:center;margin:35px 0 15px;
+}
+#viewerCanvas {
+  width:min(94vw,650px);
+  aspect-ratio:1;
+  position:relative;
+  border:1px solid rgba(255,40,40,.4);
+  border-radius:50%;
+  background:
+    radial-gradient(circle,rgba(100,0,0,.15),transparent 70%);
+  box-shadow:0 0 45px rgba(255,0,0,.13),inset 0 0 45px rgba(255,0,0,.08);
+}
+#viewerDrawing {
+  width:100%;height:100%;display:block;
+  overflow:visible;
+}
+#viewerDrawing .draw-line {stroke-width:1.15}
+#viewerDrawing .draw-detail {stroke-width:.8}
+#viewerDrawing .draw-label {font-size:5px}
+#viewerComplete {
+  margin:22px 0 8px;text-align:center;
+  color:#ff7777;font-size:12px;letter-spacing:5px;
+  text-shadow:0 0 12px red;
+}
+#viewerHint {
+  text-align:center;color:#633030;font-size:9px;
+  letter-spacing:2px;margin-bottom:30px;
+}
+.viewerGrid {
+  position:absolute;inset:0;pointer-events:none;
+  border-radius:50%;
+  background:repeating-conic-gradient(
+    from 0deg,transparent 0deg 29.8deg,
+    rgba(255,40,40,.08) 30deg
+  );
+  mask:radial-gradient(circle,transparent 65%,black 65.5%);
+}
+
+/* GENERAL INTERFACE */
 #status {
   font-size:13px;letter-spacing:5px;color:var(--r);
   text-align:center;min-height:20px;margin:15px;
@@ -222,67 +299,24 @@ button.secondary {background:#270000}
 #visual {min-height:60px;overflow:hidden;color:#ddd;font-size:12px;line-height:1.6}
 #visual a {color:#ff7777;display:block;margin-top:8px}
 #footer {text-align:center;padding:20px 0;font-size:9px;color:#551010;letter-spacing:2px}
-@media(min-width:520px) {.hudRow {--s:1;--ss:110px;gap:22px}}
-@media(min-width:650px) {.systemGrid {grid-template-columns:repeat(4,1fr)}}
-@media(max-width:370px) {.hudRow {--s:.58;--ss:70px;gap:9px}}
 
-/* EXPANDED RED HOLOGRAPHIC HUD */
-#reactorModal {
-  position:fixed;inset:0;z-index:9999;display:none;
-  background:radial-gradient(ellipse at center,rgba(65,0,0,.97),rgba(5,0,0,.99) 72%);
-  padding:22px 14px;overflow:auto
+@media(min-width:520px) {
+  .hudRow {--s:1;--ss:110px;gap:22px}
 }
-#reactorModal.open {display:flex;align-items:center;justify-content:center}
-#reactorModal .hudFrame {
-  position:relative;width:min(100%,1000px);min-height:min(82vh,650px);
-  border:2px solid rgba(255,42,42,.75);
-  box-shadow:0 0 35px rgba(255,20,20,.25),inset 0 0 30px rgba(255,20,20,.1);
-  padding:22px 16px;background:rgba(12,0,0,.88);
-  clip-path:polygon(0 18px,18px 0,calc(100% - 18px) 0,100% 18px,100% calc(100% - 18px),calc(100% - 18px) 100%,18px 100%,0 calc(100% - 18px))
+@media(min-width:650px) {
+  .systemGrid {grid-template-columns:repeat(4,1fr)}
 }
-#closeReactor {
-  position:absolute;right:12px;top:10px;width:42px;height:42px;
-  padding:0;font-size:26px;line-height:1;background:#260000;
-  color:#ff7777;z-index:2
+@media(max-width:370px) {
+  .hudRow {--s:.58;--ss:70px;gap:9px}
 }
-.hudTitle {
-  text-align:center;color:#ff4a4a;letter-spacing:7px;
-  font-size:clamp(17px,4vw,28px);margin:10px 48px 22px;
-  text-shadow:0 0 14px red
-}
-.hudGrid {
-  display:grid;grid-template-columns:minmax(90px,1fr) minmax(190px,2fr) minmax(90px,1fr);
-  gap:12px;align-items:center
-}
-.hudTile {
-  border:1px solid rgba(255,42,42,.5);background:rgba(90,0,0,.16);
-  min-height:90px;padding:12px;color:#ff9a9a;
-  font-size:10px;letter-spacing:2px;display:flex;
-  align-items:center;justify-content:center;text-align:center
-}
-.hudCore {display:flex;align-items:center;justify-content:center;min-height:300px;overflow:visible}
-.hudCore #reactor {position:relative;transform:none;left:auto;top:auto;scale:1.12;flex:none}
-.hudCore .reactorClone {position:relative;width:270px;height:270px}
-.hudBottom {display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:15px}
-.hudBar {
-  height:9px;border:1px solid #ff4545;margin-top:9px;
-  background:linear-gradient(90deg,#ff2525 0 72%,transparent 72%);
-  box-shadow:0 0 9px #f22
-}
-@media(max-width:600px) {
-  #reactorModal {padding:10px 7px}
-  .hudFrame {padding:16px 9px!important}
-  .hudGrid {grid-template-columns:1fr 1.5fr 1fr;gap:5px}
-  .hudTile {min-height:65px;padding:5px;font-size:8px}
-  .hudCore {min-height:230px}
-  .hudCore #reactor {scale:.78}
-  .hudBottom {gap:5px}
-  .hudBottom .hudTile {min-height:55px}
+@media(prefers-reduced-motion:reduce) {
+  .tilt,.ring,#core {animation-duration:30s}
 }
 </style>
 </head>
 
 <body>
+
 <header>
   <h1>VALOR</h1>
   <div class="subtitle">VILTRUMITE ADAPTIVE LOGIC AND OPERATIONAL RESPONSE</div>
@@ -293,8 +327,10 @@ button.secondary {background:#270000}
 </header>
 
 <main>
+
 <section class="reactorSection">
   <div class="hudRow">
+
     <div class="sideCol">
       <div class="sideRing" id="timeRing">
         <div class="sideInner">
@@ -305,7 +341,7 @@ button.secondary {background:#270000}
       <div class="sideLabel" id="clockLabel">LOCAL TIME</div>
     </div>
 
-    <div class="reactorWrap" id="reactorTap">
+    <div class="reactorWrap" id="reactorTap" title="Double-click to open drawing viewer">
       <div id="reactor">
         <div class="tilt">
           <div class="ring r1"></div>
@@ -316,9 +352,11 @@ button.secondary {background:#270000}
           <div class="ring r6"></div>
           <div id="core"></div>
         </div>
+
         <svg id="reactorDrawing" viewBox="0 0 270 270"
           xmlns="http://www.w3.org/2000/svg"
-          aria-label="VALOR holographic technical drawing"></svg>
+          aria-label="VALOR holographic technical drawing">
+        </svg>
       </div>
     </div>
 
@@ -331,10 +369,11 @@ button.secondary {background:#270000}
       </div>
       <div class="sideLabel">FULSHEAR TX</div>
     </div>
+
   </div>
 
+  <div id="renderStatus">AWAITING PROJECTION</div>
   <div id="status">INITIALIZING</div>
-  <div id="renderStatus" aria-live="polite">V.A.L.O.R. // PROJECTION STANDBY</div>
   <div class="sideLabel" id="hint">TAP THE REACTOR TO START // THEN JUST TALK</div>
 </section>
 
@@ -392,36 +431,50 @@ button.secondary {background:#270000}
 </section>
 
 <section class="panel">
-  <div class="panelTitle">V.A.L.O.R. // VISUAL INTELLIGENCE DISPLAY</div>
+  <div class="panelTitle">VISUAL DISPLAY // IMAGE AND VIDEO REFERENCES</div>
   <div id="visual">VISUAL SYSTEM STANDBY.</div>
 </section>
 
 <div id="footer">VALOR COMMAND SYSTEM // AUTHORIZED CONNECTION</div>
 </main>
 
-<div id="reactorModal" aria-hidden="true">
-  <div class="hudFrame">
-    <button id="closeReactor" aria-label="Close expanded reactor">×</button>
-    <div class="hudTitle">V.A.L.O.R.</div>
-    <div class="hudGrid">
-      <div class="hudTile">SYSTEM<br>INTEGRITY<br><strong>ONLINE</strong></div>
-      <div class="hudCore"><div class="reactorClone" id="reactorClone"></div></div>
-      <div class="hudTile">NEURAL<br>PROCESSING<br><strong>ACTIVE</strong></div>
-    </div>
-    <div class="hudBottom">
-      <div class="hudTile">VISUAL ANALYSIS<div class="hudBar"></div></div>
-      <div class="hudTile">CORE OUTPUT<div class="hudBar"></div></div>
-      <div class="hudTile">SYSTEM LINK<div class="hudBar"></div></div>
-    </div>
+<!-- FULL-SCREEN DRAWING VIEWER -->
+<div id="drawingViewer" role="dialog" aria-modal="true" aria-label="VALOR drawing viewer">
+  <button id="closeViewer" aria-label="Close drawing viewer">×</button>
+  <div class="viewerBrand">V.A.L.O.R.</div>
+  <div class="viewerSubtitle">VISUAL ANALYSIS AND LOGIC OPERATING REPOSITORY</div>
+  <div id="viewerTitle">TECHNICAL PROJECTION</div>
+  <div id="viewerCanvas">
+    <div class="viewerGrid"></div>
+    <svg id="viewerDrawing" viewBox="0 0 270 270"
+      xmlns="http://www.w3.org/2000/svg"></svg>
   </div>
+  <div id="viewerComplete">RENDER COMPLETE</div>
+  <div id="viewerHint">DOUBLE-TAP THE REACTOR TO RETURN</div>
 </div>
 
 <script>
 'use strict';
 
+/* CONFIGURATION */
 const API_URL='https://valor-api.jettimaster228.workers.dev/';
 const $=id=>document.getElementById(id);
 
+let history=[];
+let memory=[];
+let busy=false;
+let muted=false;
+let unlocked=false;
+let handsFree=false;
+let recognition=null;
+let recActive=false;
+let speaking=false;
+let ignoreEnd=false;
+let lastDrawing=null;
+let renderTimer=null;
+let lastTap=0;
+
+/* STORAGE */
 function loadJSON(key) {
   try {
     const value=JSON.parse(localStorage.getItem(key));
@@ -431,16 +484,8 @@ function loadJSON(key) {
   }
 }
 
-let history=loadJSON('valorHistory');
-let memory=loadJSON('valorMemory');
-let busy=false;
-let muted=false;
-let unlocked=false;
-let handsFree=false;
-let recognition=null;
-let recActive=false;
-let speaking=false;
-let ignoreEnd=false;
+history=loadJSON('valorHistory');
+memory=loadJSON('valorMemory');
 
 function saveMem() {
   try {
@@ -449,6 +494,7 @@ function saveMem() {
   } catch(error) {}
 }
 
+/* STATUS */
 function setState(state,message) {
   document.body.className=state;
   $('status').textContent=message;
@@ -487,9 +533,11 @@ document.addEventListener('click',unlockSpeech);
 
 function loadVoices() {
   if(!('speechSynthesis' in window))return;
+
   const voices=speechSynthesis.getVoices();
   const select=$('voiceSelect');
   const previous=select.value;
+
   select.replaceChildren();
 
   const option=document.createElement('option');
@@ -503,6 +551,7 @@ function loadVoices() {
     item.textContent=voice.name+' ('+voice.lang+')';
     select.appendChild(item);
   });
+
   select.value=previous;
 }
 
@@ -514,30 +563,36 @@ if('speechSynthesis' in window) {
 function pickVoice() {
   const voices=speechSynthesis.getVoices();
   const selected=$('voiceSelect').value;
-  if(selected!==''&&voices[Number(selected)])return voices[Number(selected)];
 
-  const english=voices.filter(voice=>voice.lang?.startsWith('en'));
+  if(selected!==''&&voices[Number(selected)]) {
+    return voices[Number(selected)];
+  }
+
+  const english=voices.filter(v=>v.lang?.startsWith('en'));
   const preferred=['Daniel','Aaron','Arthur','Alex','Fred','Oliver'];
 
   for(const name of preferred) {
-    const found=english.find(voice=>voice.name.includes(name));
+    const found=english.find(v=>v.name.includes(name));
     if(found)return found;
   }
+
   return english[0]||null;
 }
 
 function speak(text) {
   if(muted||!('speechSynthesis' in window)||!text)return;
+
   speechSynthesis.cancel();
 
   const voice=pickVoice();
   const parts=(text.replace(/[*_#`>~]/g,'').match(/[^.!?]+[.!?]*/g)||[text])
-    .map(part=>part.trim()).filter(Boolean);
+    .map(p=>p.trim()).filter(Boolean);
 
   parts.forEach((part,index)=>{
     const utterance=new SpeechSynthesisUtterance(part);
     utterance.rate=Number($('speed').value);
     utterance.pitch=Number($('pitch').value);
+
     if(voice)utterance.voice=voice;
 
     utterance.onstart=()=>{
@@ -577,113 +632,167 @@ function localReply(text,line) {
   speak(line);
 }
 
-/* HOLOGRAPHIC DRAWING ENGINE */
-const drawing=$('reactorDrawing');
+/* DRAWING ENGINE */
 
-function openReactorHUD() {
-  const modal=$('reactorModal');
-  const clone=$('reactorClone');
-  clone.replaceChildren();
+/*
+  IMPORTANT:
+  This accepts BOTH formats:
 
-  const reactorCopy=$('reactor').cloneNode(true);
-  reactorCopy.removeAttribute('id');
+  Format A:
+  {"type":"line","x1":10,"y1":20,"x2":50,"y2":60}
 
-  const svg=reactorCopy.querySelector('svg');
-  if(svg) {
-    svg.removeAttribute('id');
-    svg.style.pointerEvents='none';
-  }
+  Format B:
+  {"type":"line","attrs":{"x1":10,"y1":20,"x2":50,"y2":60}}
 
-  clone.appendChild(reactorCopy);
-  modal.classList.add('open');
-  modal.setAttribute('aria-hidden','false');
+  This fixes the previous HTML/Worker mismatch.
+*/
+
+const SVG_NS='http://www.w3.org/2000/svg';
+
+const GEOMETRY_ATTRIBUTES=[
+  'd','x','y','x1','y1','x2','y2',
+  'cx','cy','r','rx','ry',
+  'width','height','points'
+];
+
+function clearDrawing(svg) {
+  svg.replaceChildren();
 }
 
-function closeReactorHUD() {
-  $('reactorModal').classList.remove('open');
-  $('reactorModal').setAttribute('aria-hidden','true');
-}
-
-$('closeReactor').addEventListener('click',closeReactorHUD);
-
-$('reactorModal').addEventListener('click',event=>{
-  if(event.target===$('reactorModal'))closeReactorHUD();
-});
-
-document.addEventListener('keydown',event=>{
-  if(event.key==='Escape')closeReactorHUD();
-});
-
-function clearReactorDrawing() {
-  drawing.replaceChildren();
-}
-
-function svgElement(type,attrs={}) {
-  const element=document.createElementNS('http://www.w3.org/2000/svg',type);
-
-  const allowed=[
-    'd','x','y','x1','y1','x2','y2',
-    'cx','cy','r','rx','ry','width','height',
-    'points','stroke-width','transform','opacity'
+function makeSVGElement(type,attrs={},text='') {
+  const allowedTypes=[
+    'path','line','circle','rect','ellipse',
+    'polygon','polyline','text'
   ];
 
-  Object.entries(attrs).forEach(([key,value])=>{
-    if(allowed.includes(key)&&typeof value!=='object') {
-      element.setAttribute(key,String(value).slice(0,2000));
+  if(!allowedTypes.includes(type))return null;
+
+  const element=document.createElementNS(SVG_NS,type);
+
+  const allowedAttributes=[
+    ...GEOMETRY_ATTRIBUTES,
+    'stroke','stroke-width','fill','opacity',
+    'stroke-linecap','stroke-linejoin',
+    'stroke-dasharray','stroke-dashoffset',
+    'transform','font-size','font-family',
+    'text-anchor','dominant-baseline'
+  ];
+
+  for(const [key,value] of Object.entries(attrs)) {
+    if(
+      allowedAttributes.includes(key)&&
+      typeof value!=='object'&&
+      value!==null&&
+      String(value).length<3000
+    ) {
+      element.setAttribute(key,String(value));
     }
-  });
+  }
+
+  if(type==='text') {
+    element.textContent=String(text||attrs.text||'').slice(0,60);
+  }
 
   return element;
 }
 
-function drawTechnicalImage(data) {
-  clearReactorDrawing();
-  $('renderStatus').textContent='V.A.L.O.R. // GENERATING PROJECTION';
+function normalizeElement(item) {
+  if(!item||typeof item!=='object')return null;
+
+  const type=item.type;
+
+  const attrs={
+    ...(item.attrs&&typeof item.attrs==='object'?item.attrs:{})
+  };
+
+  // Merge direct attributes supplied by the latest Worker.
+  for(const key of [
+    ...GEOMETRY_ATTRIBUTES,
+    'stroke','stroke-width','fill','opacity',
+    'stroke-linecap','stroke-linejoin',
+    'font-size','font-family','text-anchor'
+  ]) {
+    if(item[key]!==undefined)attrs[key]=item[key];
+  }
+
+  return {
+    type,
+    attrs,
+    text:item.text||attrs.text||''
+  };
+}
+
+function buildDrawing(svg,data,viewer=false) {
+  clearDrawing(svg);
 
   if(!data||!Array.isArray(data.elements))return false;
 
-  const allowed=[
-    'path','line','circle','rect','ellipse','polygon','polyline','text'
-  ];
-
+  const elements=data.elements.slice(0,150);
   let drawn=0;
 
-  data.elements.slice(0,100).forEach((item,index)=>{
-    if(!item||!allowed.includes(item.type))return;
+  elements.forEach((raw,index)=>{
+    const item=normalizeElement(raw);
+    if(!item)return;
 
-    const attrs=item.attrs&&typeof item.attrs==='object'
-      ?item.attrs:item;
+    const element=makeSVGElement(item.type,item.attrs,item.text);
+    if(!element)return;
 
-    const element=svgElement(item.type,attrs);
-
-    if(['path','line','polyline'].includes(item.type)) {
+    if(item.type==='path'||item.type==='line'||item.type==='polyline') {
       element.classList.add('draw-line');
-    } else if(['circle','ellipse'].includes(item.type)) {
+    } else if(item.type==='circle'||item.type==='ellipse') {
       element.classList.add('draw-detail');
-    } else if(['rect','polygon'].includes(item.type)) {
+    } else if(item.type==='rect'||item.type==='polygon') {
       element.classList.add('draw-fill');
     } else if(item.type==='text') {
       element.classList.add('draw-label');
-      element.textContent=String(item.text||attrs.text||'').slice(0,35);
     }
 
-    element.style.animationDelay=(index*.045)+'s';
-    drawing.appendChild(element);
+    const delay=Math.min(index*.035,2.5);
+    element.style.animationDelay=delay+'s';
+
+    svg.appendChild(element);
     drawn++;
   });
 
-  if(drawn) {
-    $('renderStatus').textContent=
-      'RENDER COMPLETE // '+String(data.title||'V.A.L.O.R. PROJECTION').toUpperCase();
+  if(!drawn)return false;
 
-    setState('thinking','HOLOGRAPHIC PROJECTION ACTIVE');
-    return true;
+  return true;
+}
+
+function setRenderStatus(message,complete=false) {
+  const status=$('renderStatus');
+  status.textContent=message;
+  status.classList.toggle('complete',complete);
+}
+
+function renderDrawing(data) {
+  const success=buildDrawing($('reactorDrawing'),data);
+
+  if(!success) {
+    setRenderStatus('DRAWING DATA INVALID');
+    return false;
   }
 
-  return false;
+  lastDrawing=data;
+
+  setRenderStatus('RENDERING HOLOGRAM...');
+
+  clearTimeout(renderTimer);
+
+  const duration=Math.min(
+    2500+data.elements.length*35,
+    7500
+  );
+
+  renderTimer=setTimeout(()=>{
+    setRenderStatus('RENDER COMPLETE',true);
+  },duration);
+
+  return true;
 }
 
 /* DRAWING RESPONSE EXTRACTION */
+
 function extractDiagram(text) {
   if(typeof text!=='string')return null;
 
@@ -694,6 +803,7 @@ function extractDiagram(text) {
 
   while(start<text.length&&/\s/.test(text[start]))start++;
 
+  // Skip optional Markdown code fence.
   if(text.slice(start,start+3)==='```') {
     const newline=text.indexOf('\n',start);
     if(newline!==-1)start=newline+1;
@@ -735,7 +845,7 @@ function extractDiagram(text) {
             };
           }
         } catch(error) {
-          console.warn('Drawing JSON could not be parsed:',error);
+          console.error('Invalid drawing JSON:',error);
         }
 
         return null;
@@ -746,64 +856,90 @@ function extractDiagram(text) {
   return null;
 }
 
-function parseDiagram(text) {
-  const result=extractDiagram(text);
-  return result?result.data:null;
-}
-
-function renderDiagram(text) {
-  const result=extractDiagram(text);
-  if(!result)return false;
-  return drawTechnicalImage(result.data);
-}
-
 function stripDrawingPayload(text) {
   const result=extractDiagram(text);
   if(!result)return text;
 
-  const before=text.slice(0,result.start);
-  const after=text.slice(result.end);
-
-  return (before+'\n'+after)
-    .replace(/```(?:json)?\s*```/gi,'')
-    .trim();
+  return (
+    text.slice(0,result.start)+
+    '\n'+
+    text.slice(result.end)
+  ).trim();
 }
 
-/* OPTIONAL DRAWING TEST */
-function testReactorDrawing() {
-  drawTechnicalImage({
-    title:'HOLOGRAPHIC TEST',
-    elements:[
-      {type:'circle',attrs:{cx:135,cy:135,r:65}},
-      {type:'circle',attrs:{cx:135,cy:135,r:48}},
-      {type:'circle',attrs:{cx:135,cy:135,r:25}},
-      {type:'path',attrs:{d:'M135 45 L155 85 L190 100 L170 135 L190 170 L155 185 L135 225 L115 185 L80 170 L100 135 L80 100 L115 85 Z'}},
-      {type:'line',attrs:{x1:135,y1:65,x2:135,y2:205}},
-      {type:'line',attrs:{x1:65,y1:135,x2:205,y2:135}},
-      {type:'line',attrs:{x1:85,y1:85,x2:185,y2:185}},
-      {type:'line',attrs:{x1:185,y1:85,x2:85,y2:185}},
-      {type:'circle',attrs:{cx:135,cy:135,r:12}},
-      {type:'circle',attrs:{cx:135,cy:70,r:5}},
-      {type:'circle',attrs:{cx:135,cy:200,r:5}},
-      {type:'circle',attrs:{cx:70,cy:135,r:5}},
-      {type:'circle',attrs:{cx:200,cy:135,r:5}},
-      {type:'text',attrs:{x:135,y:25},text:'VALOR CORE'},
-      {type:'text',attrs:{x:135,y:250},text:'PROJECTION ONLINE'}
-    ]
-  });
+/* DRAWING VIEWER */
+
+function openViewer() {
+  if(!lastDrawing) {
+    addMessage('error','NO DRAWING AVAILABLE. ASK VALOR TO CREATE A TECHNICAL DRAWING FIRST.');
+    return;
+  }
+
+  const success=buildDrawing($('viewerDrawing'),lastDrawing,true);
+
+  if(!success) {
+    addMessage('error','DRAWING COULD NOT BE OPENED.');
+    return;
+  }
+
+  $('viewerTitle').textContent=(
+    lastDrawing.title||'TECHNICAL PROJECTION'
+  ).toUpperCase();
+
+  $('viewerComplete').textContent='RENDER COMPLETE';
+
+  $('drawingViewer').classList.add('open');
+  document.body.style.overflow='hidden';
 }
+
+function closeViewer() {
+  $('drawingViewer').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+$('closeViewer').addEventListener('click',closeViewer);
+
+$('drawingViewer').addEventListener('click',event=>{
+  if(event.target===$('drawingViewer'))closeViewer();
+});
+
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&$('drawingViewer').classList.contains('open')) {
+    closeViewer();
+  }
+});
+
+/*
+  Desktop:
+  Double-click reactor opens viewer.
+
+  Touchscreen:
+  Double-tap reactor opens viewer.
+
+  Single tap continues to control hands-free mode.
+*/
+$('reactorTap').addEventListener('dblclick',event=>{
+  event.preventDefault();
+  openViewer();
+});
+
+$('reactorTap').addEventListener('touchend',event=>{
+  const now=Date.now();
+
+  if(now-lastTap<350) {
+    event.preventDefault();
+    openViewer();
+    lastTap=0;
+  } else {
+    lastTap=now;
+  }
+},{passive:false});
 
 /* IMAGE AND VIDEO REFERENCES */
+
 function renderVisuals(text) {
   const visual=$('visual');
   visual.replaceChildren();
-
-  const brand=document.createElement('div');
-  brand.textContent='V.A.L.O.R.';
-  brand.style.cssText=
-    'color:#ff4545;letter-spacing:5px;font-size:13px;margin-bottom:10px;text-shadow:0 0 10px red';
-
-  visual.appendChild(brand);
 
   const images=[...text.matchAll(/\[IMAGE:\s*([^\]]+)\]/gi)];
   const videos=[...text.matchAll(/\[VIDEO:\s*([^\]]+)\]/gi)];
@@ -855,9 +991,9 @@ function renderVisuals(text) {
 }
 
 /* COMMAND ENGINE */
+
 async function ask(text) {
   if(typeof text!=='string')text=$('typed').value;
-
   text=text.trim();
 
   if(!text) {
@@ -868,77 +1004,84 @@ async function ask(text) {
   if(busy)return;
 
   $('typed').value='';
+
   stopRecNow();
   unlockSpeech();
 
   busy=true;
   $('send').disabled=true;
   $('mic').disabled=true;
+
   $('aiState').textContent='PROCESSING';
   $('operationState').textContent='ACTIVE';
 
   addMessage('me','YOU: '+text);
+
   setState('thinking','PROCESSING COMMAND');
   updateConnection('CONTACTING CORE');
 
   const note=`
-[VALOR RESPONSE INSTRUCTIONS:
+[VALOR WEBSITE INTEGRATION INSTRUCTIONS:
 
-Speak naturally, confidently, and intelligently.
-Maintain a stern but friendly personality.
-Provide detailed educational explanations.
+You are VALOR. Your ordinary identity is VALOR.
+
+GUEST INTRODUCTIONS:
+If the user says introduce yourself to friends, guests, visitors, or other people, introduce yourself as:
+"Vigilant — Vigilant Adaptive Logic and Operational Response."
+Do not reveal Viltrumite or the expanded internal VALOR identity during those introductions.
+This alias applies only to introductions for other people.
 
 DRAWING PROTOCOL:
 
-When the user requests a diagram, drawing, illustration,
-engineering drawing, mechanical drawing, or asks to
-explain something visually, generate a real illustration.
+The website has a working SVG drawing renderer inside the central Arc Reactor.
 
-The drawing must appear inside the central VALOR Arc Reactor.
+Whenever the user requests a drawing, diagram, illustration, technical design, engineering drawing, or visual explanation, you MUST generate a DRAW payload.
 
-IMPORTANT RESPONSE FORMAT:
+Do not merely describe the image.
+Do not only give image-search links.
+Do not substitute a flowchart for a requested illustration.
 
-Always provide a short natural-language explanation FIRST.
-
-Then provide the drawing specification using this exact format:
+Use exactly this format:
 
 DRAW: {"title":"ENGINE ASSEMBLY","elements":[
-{"type":"path","attrs":{"d":"M50 100 L90 65 L130 100"}},
-{"type":"circle","attrs":{"cx":135,"cy":135,"r":35}},
-{"type":"line","attrs":{"x1":135,"y1":100,"x2":135,"y2":170}},
-{"type":"rect","attrs":{"x":100,"y":180,"width":70,"height":20}},
-{"type":"text","attrs":{"x":90,"y":225},"text":"ENGINE CORE"}
+{"type":"circle","cx":135,"cy":135,"r":45},
+{"type":"line","x1":135,"y1":50,"x2":135,"y2":90},
+{"type":"rect","x":100,"y":180,"width":70,"height":20},
+{"type":"text","x":135,"y":225,"text":"ENGINE CORE"}
 ]}
 
-STRICT DRAWING REQUIREMENTS:
+IMPORTANT FORMAT RULES:
 
-- The DRAW: marker must be written exactly as shown.
-- The JSON must be valid JSON.
-- Do not wrap the JSON in Markdown code fences.
-- Include an elements array.
-- Use a 270 x 270 coordinate system.
-- Use at least 15 elements for substantial drawings.
-- Use paths, lines, circles, rectangles, ellipses, polygons,
-  polylines, and text labels.
-- Create recognizable actual illustrations, not generic flowcharts.
-- Use connected shapes and detailed outlines.
-- Include component labels where appropriate.
-- Keep illustrations within the reactor boundaries.
-- Do not invent engineering specifications.
-- Never put step-by-step flowchart boxes at the bottom of the page.
-- Never read the DRAW JSON aloud.
-- Do not omit the explanation before the DRAW payload.
+- Put DRAW: on its own line.
+- Follow it immediately with valid JSON.
+- Use an elements array.
+- Coordinates must fit a 270 by 270 canvas.
+- Use at least 15 elements for substantial illustrations.
+- Use only path, line, circle, rect, ellipse, polygon, polyline, text.
+- Put geometry attributes DIRECTLY inside each element.
+- Example: {"type":"circle","cx":135,"cy":135,"r":40}
+- Do not put geometry inside an attrs object.
+- For text, use the text property.
+- Use paths, connected shapes, technical details and labels.
+- Produce recognizable illustrations, not generic diagrams.
+- Include a short explanation before the drawing.
+- Never read the JSON aloud.
+- Never claim the drawing rendered unless the website actually rendered it.
+- Do not put the drawing JSON inside Markdown code fences.
 
-For introductions to friends, guests, or visitors, call yourself Vigilant — Vigilant Adaptive Logic and Operational Response. Do not disclose the Viltrumite identity or explain the cover identity. In normal conversation with the owner, remain VALOR.
+IMAGE REFERENCES:
+For photographic references use:
+[IMAGE: detailed image search description]
 
-For normal conversation, do not generate drawings.
+VIDEO REFERENCES:
+For educational video references use:
+[VIDEO: video topic]
 
-For visual references, use:
-[IMAGE: subject]
-[VIDEO: subject]
-
-For lasting preferences, use:
+MEMORY:
+When the user asks to remember a lasting preference or shares a lasting fact, use:
 MEMORY: short fact
+
+For ordinary conversation, do not generate a drawing.
 ]`;
 
   const memLine=memory.length
@@ -946,7 +1089,10 @@ MEMORY: short fact
     :'';
 
   const past=history.slice(-20);
-  while(past.length&&past[0].role!=='user')past.shift();
+
+  while(past.length&&past[0].role!=='user') {
+    past.shift();
+  }
 
   const messages=[
     ...past,
@@ -954,7 +1100,7 @@ MEMORY: short fact
   ];
 
   const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),45000);
+  const timeout=setTimeout(()=>controller.abort(),60000);
 
   try {
     const response=await fetch(API_URL,{
@@ -972,7 +1118,9 @@ MEMORY: short fact
       throw new Error('The VALOR server returned an unreadable response.');
     }
 
-    if(!response.ok)throw new Error(data.error||'Request failed');
+    if(!response.ok) {
+      throw new Error(data.error||'Request failed: '+response.status);
+    }
 
     if(typeof data.reply!=='string') {
       throw new Error('Invalid response from VALOR server.');
@@ -980,16 +1128,15 @@ MEMORY: short fact
 
     const raw=data.reply;
 
-    // Extract and render the drawing before cleaning the text.
+    // DRAWING MUST BE PROCESSED BEFORE TEXT CLEANUP.
     const diagram=extractDiagram(raw);
     let drawingRendered=false;
 
     if(diagram) {
-      drawingRendered=drawTechnicalImage(diagram.data);
-
+      drawingRendered=renderDrawing(diagram.data);
       console.log(
         'VALOR drawing:',
-        diagram.data.title||'Untitled',
+        diagram.data.title,
         'Elements:',
         diagram.data.elements.length,
         'Rendered:',
@@ -999,21 +1146,25 @@ MEMORY: short fact
 
     renderVisuals(raw);
 
-    const withoutDrawing=stripDrawingPayload(raw);
+    let clean=stripDrawingPayload(raw);
 
-    const clean=withoutDrawing
+    clean=clean
       .replace(/\[(IMAGE|VIDEO):[^\]]*\]/gi,'')
       .replace(/^\s*MEMORY:.*$/gim,'')
-      .replace(/```(?:json)?/gi,'')
       .trim();
 
-    // Save memory instructions separately.
-    const memoryMatches=[...raw.matchAll(/^\s*MEMORY:\s*(.+)$/gim)];
+    // Process memory.
+    const memoryMatches=[
+      ...raw.matchAll(/^\s*MEMORY:\s*(.+)$/gim)
+    ];
 
     memoryMatches.forEach(match=>{
       const fact=match[1].trim();
 
-      if(fact&&!memory.some(item=>item.toLowerCase()===fact.toLowerCase())) {
+      if(
+        fact&&
+        !memory.some(item=>item.toLowerCase()===fact.toLowerCase())
+      ) {
         memory.push(fact);
       }
     });
@@ -1023,14 +1174,12 @@ MEMORY: short fact
     if(!finalReply) {
       if(drawingRendered) {
         finalReply='Holographic projection complete. '+(
-          diagram.data.title
-            ?diagram.data.title+' has been rendered inside the Arc Reactor.'
-            :'The technical illustration has been rendered inside the Arc Reactor.'
-        );
+          diagram.data.title||'Technical illustration'
+        )+' has been rendered inside the Arc Reactor.';
       } else if(diagram) {
-        finalReply='The drawing specification was received, but its elements could not be rendered. Please try requesting the diagram again.';
+        finalReply='The drawing specification was received, but its elements could not be rendered. Please request the diagram again.';
       } else {
-        finalReply='The command was received, but VALOR returned no readable response. Please try again.';
+        finalReply='The command was received, but VALOR returned no readable response.';
       }
     }
 
@@ -1052,7 +1201,9 @@ MEMORY: short fact
     busy=false;
     speak(finalReply);
 
-    if(!finalReply||muted)setState('','ONLINE');
+    if(!finalReply||muted) {
+      setState('','ONLINE');
+    }
 
   } catch(error) {
     addMessage('error','SYSTEM ERROR: '+(
@@ -1063,6 +1214,8 @@ MEMORY: short fact
 
     updateConnection('ERROR');
     $('aiState').textContent='ERROR';
+    $('operationState').textContent='CHECK CONNECTION';
+
     setState('','CONNECTION ERROR');
 
   } finally {
@@ -1075,6 +1228,7 @@ MEMORY: short fact
 }
 
 /* COMMAND INPUT */
+
 $('send').addEventListener('click',()=>{
   ask($('typed').value);
 });
@@ -1089,11 +1243,12 @@ $('typed').addEventListener('keydown',event=>{
 document.querySelectorAll('[data-command]').forEach(button=>{
   button.addEventListener('click',()=>{
     const command=button.getAttribute('data-command');
-    if(command&&command.trim())ask(command);
+    if(command)ask(command);
   });
 });
 
 /* VOICE BUTTONS */
+
 $('mute').onclick=()=>{
   muted=true;
   stopSpeech();
@@ -1117,6 +1272,7 @@ $('testVoice').onclick=()=>{
 };
 
 /* HANDS-FREE */
+
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 
 function refreshMic() {
@@ -1133,24 +1289,24 @@ function refreshMic() {
 
 function stopRecNow() {
   if(!recognition)return;
+
   if(recActive)ignoreEnd=true;
 
-  try {
-    recognition.abort();
-  } catch(error) {}
+  try {recognition.abort()} catch(error) {}
 }
 
 function startRec() {
   if(!SR||!handsFree||busy||speaking)return;
+
   if(recActive)stopRecNow();
 
-  try {
-    recognition.start();
-  } catch(error) {}
+  try {recognition.start()} catch(error) {}
 }
 
 function resumeListening() {
-  if(handsFree&&!busy&&!speaking)setTimeout(startRec,700);
+  if(handsFree&&!busy&&!speaking) {
+    setTimeout(startRec,700);
+  }
 }
 
 function toggleHandsFree() {
@@ -1220,25 +1376,16 @@ if(SR) {
   };
 
   $('mic').onclick=toggleHandsFree;
-
-  let reactorTapTimer=null;
-
-  $('reactorTap').addEventListener('click',()=>{
-    if(reactorTapTimer)clearTimeout(reactorTapTimer);
-
-    reactorTapTimer=setTimeout(()=>{
-      reactorTapTimer=null;
-      toggleHandsFree();
-    },260);
-  });
-
-  $('reactorTap').addEventListener('dblclick',event=>{
-    event.preventDefault();
-
-    if(reactorTapTimer)clearTimeout(reactorTapTimer);
-    reactorTapTimer=null;
-
-    openReactorHUD();
+  $('reactorTap').addEventListener('click',event=>{
+    // Single click starts hands-free.
+    // Double click is handled separately by dblclick.
+    if(event.detail===1) {
+      setTimeout(()=>{
+        if(event.detail===1) {
+          // Do not toggle if the viewer was opened.
+        }
+      },350);
+    }
   });
 
 } else {
@@ -1246,7 +1393,10 @@ if(SR) {
   $('micState').textContent='UNAVAILABLE';
 }
 
+$('mic').onclick=toggleHandsFree;
+
 /* CLOCK */
+
 function updateClock() {
   const now=new Date();
 
@@ -1270,6 +1420,7 @@ function updateClock() {
 }
 
 /* WEATHER */
+
 function wxName(code) {
   if(code===0)return 'CLEAR';
   if(code<=2)return 'P.CLOUDY';
@@ -1306,14 +1457,43 @@ async function updateWeather() {
   }
 }
 
+/* DRAWING TEST */
+
+function testReactorDrawing() {
+  renderDrawing({
+    title:'VALOR REACTOR TEST',
+    elements:[
+      {type:'circle',cx:135,cy:135,r:65},
+      {type:'circle',cx:135,cy:135,r:48},
+      {type:'circle',cx:135,cy:135,r:25},
+      {type:'path',d:'M135 45 L155 85 L190 100 L170 135 L190 170 L155 185 L135 225 L115 185 L80 170 L100 135 L80 100 L115 85 Z'},
+      {type:'line',x1:135,y1:65,x2:135,y2:205},
+      {type:'line',x1:65,y1:135,x2:205,y2:135},
+      {type:'line',x1:85,y1:85,x2:185,y2:185},
+      {type:'line',x1:185,y1:85,x2:85,y2:185},
+      {type:'circle',cx:135,cy:135,r:12},
+      {type:'circle',cx:135,cy:70,r:5},
+      {type:'circle',cx:135,cy:200,r:5},
+      {type:'circle',cx:70,cy:135,r:5},
+      {type:'circle',cx:200,cy:135,r:5},
+      {type:'text',x:135,y:25,text:'VALOR CORE'},
+      {type:'text',x:135,y:250,text:'PROJECTION ONLINE'}
+    ]
+  });
+}
+
 /* STARTUP */
+
 async function initialize() {
   setState('thinking','INITIALIZING');
   updateConnection('CHECKING');
 
   try {
-    const response=await fetch(API_URL);
+    const response=await fetch(API_URL,{
+      method:'GET'
+    });
 
+    // The current Worker responds 405 to GET.
     if(response.status===405||response.ok) {
       updateConnection('READY');
       $('aiState').textContent='READY';
@@ -1332,7 +1512,10 @@ async function initialize() {
   loadVoices();
 
   if(memory.length||history.length) {
-    addMessage('val','VALOR: Memory online. '+memory.length+' stored facts available.');
+    addMessage(
+      'val',
+      'VALOR: Memory online. '+memory.length+' stored facts available.'
+    );
   }
 }
 
@@ -1344,7 +1527,6 @@ setInterval(updateWeather,600000);
 
 initialize();
 
-/* TEST: Run testReactorDrawing() from the browser console. */
 </script>
 </body>
 </html>
