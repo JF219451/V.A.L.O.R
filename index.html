@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -73,18 +72,21 @@ button.secondary{background:#270000}
 #voiceSelect{width:100%;margin:10px 0}
 #visual{min-height:60px;overflow:hidden;color:#ddd;font-size:12px;line-height:1.6}
 #visual a{color:#ff7777;display:block;margin-top:8px}
-#demo{display:none;width:100%;max-width:600px;margin:15px auto}
+#demo{display:none;width:100%;max-width:700px;margin:15px auto}
 #demoTitle{color:var(--r);font-size:12px;letter-spacing:3px;margin-bottom:12px}
+#demoStage{position:relative}
 .dNode{border:1px solid var(--r);padding:13px;margin:10px 0;background:#190000;border-radius:5px;box-shadow:0 0 12px #7a0f0f;animation:appear .5s both}
 .dNode small{display:block;color:#ff7777;letter-spacing:2px;margin-bottom:7px}
 .dNode strong{color:#fff;font-size:13px}
-.dNode p{font-size:12px;line-height:1.5}
+.dNode p{font-size:12px;line-height:1.5;color:#d99}
 .diagram{width:100%;overflow-x:auto;background:#0a0000;border:1px solid #641010;padding:8px;margin-top:8px}
 .diagram svg{display:block;width:100%;min-width:290px;height:auto}
 .diagram rect{fill:#260505;stroke:#ff3030;stroke-width:1.5}
 .diagram text{fill:#fff;font:11px monospace;text-anchor:middle}
 .diagram line{stroke:#ff4444;stroke-width:1.8;stroke-dasharray:5 4;animation:dash 1s linear infinite}
 .diagram .hot{fill:#a00;stroke:#fff}
+.diagram .connector{stroke:#ff4444;stroke-width:2;fill:none;stroke-dasharray:5 4;animation:dash 1s linear infinite}
+.diagram .arrowHead{fill:#ff4444;stroke:none}
 @keyframes dash{to{stroke-dashoffset:-18}}
 @keyframes appear{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 #footer{text-align:center;padding:20px 0;font-size:9px;color:#551010;letter-spacing:2px}
@@ -105,7 +107,6 @@ button.secondary{background:#270000}
 <main>
 <section class="reactorSection">
 <div class="hudRow">
-
 <div class="sideCol">
 <div class="sideRing" id="timeRing">
 <div class="sideInner">
@@ -139,7 +140,6 @@ button.secondary{background:#270000}
 </div>
 <div class="sideLabel">FULSHEAR TX</div>
 </div>
-
 </div>
 <div id="status">INITIALIZING</div>
 <div class="sideLabel" id="hint">TAP THE REACTOR TO START // THEN JUST TALK</div>
@@ -218,7 +218,6 @@ button.secondary{background:#270000}
 <script>
 const API_URL='https://valor-api.jettimaster228.workers.dev/';
 const METAL_URL='https://open.spotify.com/playlist/37i9dQZF1EIXPMI1ZroByI';
-
 const $=id=>document.getElementById(id);
 
 function loadJSON(k){
@@ -314,7 +313,8 @@ function speak(text){
 if(muted||!('speechSynthesis'in window))return;
 speechSynthesis.cancel();
 const voice=pickVoice();
-const parts=(text.replace(/[*_#`>~]/g,'').match(/[^.!?]+[.!?]*/g)||[text]).map(x=>x.trim()).filter(Boolean);
+const clean=text.replace(/\[(IMAGE|VIDEO):[^\]]*\]/gi,'').replace(/^\s*(DIAGRAM|MEMORY):.*$/gim,'');
+const parts=(clean.replace(/[*_#`>~]/g,'').match(/[^.!?]+[.!?]*/g)||[clean]).map(x=>x.trim()).filter(Boolean);
 parts.forEach((part,i)=>{
 const u=new SpeechSynthesisUtterance(part);
 u.rate=Number($('speed').value);
@@ -356,63 +356,132 @@ speak(line);
 
 /* DETAILED DIAGRAM ENGINE */
 
+function isHowTo(question){
+return /\b(how|explain|diagram|engineering|technical|mechanical|process|system|works|build|design|troubleshoot|analy[sz]e|architecture)\b/i.test(question);
+}
+
 function parseDiagram(text){
 const match=text.match(/DIAGRAM:\s*([\s\S]*?)(?=\n(?:MEMORY|IMAGE|VIDEO):|$)/i);
 if(!match)return null;
-return match[1].split('|').map(x=>{
-const parts=x.split('~');
+
+const steps=match[1].split('|').map(part=>{
+const pieces=part.split('~');
 return{
-title:parts[0]?.trim()||'SYSTEM PROCESS',
-flow:(parts[1]||'').split('>').map(y=>y.trim()).filter(Boolean)
+title:(pieces[0]||'SYSTEM PROCESS').trim(),
+flow:(pieces[1]||'').split(/\s*(?:>|→|->|\+)\s*/).map(x=>x.trim()).filter(Boolean)
 };
-}).filter(x=>x.flow.length>=2).slice(0,8);
+}).filter(step=>step.flow.length>=2);
+
+return steps.length?steps.slice(0,8):null;
+}
+
+function extractFallbackSteps(text){
+const cleaned=text
+.replace(/DIAGRAM:[\s\S]*$/i,'')
+.replace(/\[IMAGE:[^\]]*\]|\[VIDEO:[^\]]*\]/gi,'')
+.replace(/^\s*#+\s*/gm,'')
+.trim();
+
+let lines=cleaned.split(/\n+/)
+.map(line=>line.replace(/^\s*(?:[-*•]|\d+[.)])\s*/,'').trim())
+.filter(line=>line.length>18);
+
+if(lines.length<3){
+lines=(cleaned.match(/[^.!?]+[.!?]+/g)||[])
+.map(line=>line.trim())
+.filter(line=>line.length>18);
+}
+
+if(lines.length<2){
+lines=[
+'Identify the main objective',
+'Understand the key components',
+'Follow the process and verify the result'
+];
+}
+
+const selected=lines.slice(0,5);
+
+return selected.map((line,index)=>{
+const title=line.replace(/^[A-Z0-9 ]+:\s*/,'').slice(0,65);
+return{
+title:title||'SYSTEM STAGE '+(index+1),
+flow:index===0
+?['INPUT','PROCESS','OUTPUT']
+:index===selected.length-1
+?['RESULT','VERIFY','COMPLETE']
+:['PREVIOUS STAGE','PROCESS','NEXT STAGE']
+};
+});
 }
 
 function createDiagram(steps){
 const ns='http://www.w3.org/2000/svg';
 const svg=document.createElementNS(ns,'svg');
-const width=Math.max(300,steps.length*125);
-svg.setAttribute('viewBox',`0 0 ${width} 105`);
+const width=Math.max(300,steps.length*145);
+svg.setAttribute('viewBox',`0 0 ${width} 115`);
+svg.setAttribute('role','img');
+svg.setAttribute('aria-label','Animated process diagram');
+
 const defs=document.createElementNS(ns,'defs');
-defs.innerHTML=`
-<filter id="glow">
-<feGaussianBlur stdDeviation="3" result="blur"/>
-<feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-</filter>`;
+const marker=document.createElementNS(ns,'marker');
+marker.setAttribute('id','valorArrow');
+marker.setAttribute('markerWidth','8');
+marker.setAttribute('markerHeight','8');
+marker.setAttribute('refX','6');
+marker.setAttribute('refY','3');
+marker.setAttribute('orient','auto');
+const arrow=document.createElementNS(ns,'path');
+arrow.setAttribute('d','M0,0 L0,6 L7,3 z');
+arrow.setAttribute('class','arrowHead');
+marker.appendChild(arrow);
+defs.appendChild(marker);
 svg.appendChild(defs);
 
 steps.forEach((step,i)=>{
-const x=10+i*125;
+const x=10+i*145;
+
 if(i){
 const line=document.createElementNS(ns,'line');
-line.setAttribute('x1',x-24);
-line.setAttribute('x2',x-5);
-line.setAttribute('y1',48);
-line.setAttribute('y2',48);
+line.setAttribute('x1',x-35);
+line.setAttribute('x2',x-7);
+line.setAttribute('y1','56');
+line.setAttribute('y2','56');
+line.setAttribute('class','connector');
+line.setAttribute('marker-end','url(#valorArrow)');
 svg.appendChild(line);
 }
+
 const rect=document.createElementNS(ns,'rect');
 rect.setAttribute('x',x);
-rect.setAttribute('y',25);
-rect.setAttribute('width',105);
-rect.setAttribute('height',46);
-rect.setAttribute('rx',6);
-if(step.startsWith('*'))rect.setAttribute('class','hot');
+rect.setAttribute('y','29');
+rect.setAttribute('width','112');
+rect.setAttribute('height','54');
+rect.setAttribute('rx','6');
+if(i===steps.length-1)rect.setAttribute('class','hot');
 svg.appendChild(rect);
 
 const text=document.createElementNS(ns,'text');
-text.setAttribute('x',x+52);
-text.setAttribute('y',51);
-text.textContent=step.replace(/^\*/,'').slice(0,17);
+text.setAttribute('x',x+56);
+text.setAttribute('y','51');
+text.textContent=String(step).replace(/^\*/,'').slice(0,17);
 svg.appendChild(text);
+
+const sub=document.createElementNS(ns,'text');
+sub.setAttribute('x',x+56);
+sub.setAttribute('y','67');
+sub.setAttribute('style','font-size:8px;fill:#ff7777');
+sub.textContent='STAGE '+(i+1);
+svg.appendChild(sub);
 });
+
 return svg;
 }
 
 function showDemo(steps,title){
 const stage=$('demoStage');
 stage.replaceChildren();
-$('demoTitle').textContent='TECHNICAL ANALYSIS // '+title.toUpperCase();
+$('demoTitle').textContent='TECHNICAL ANALYSIS // '+String(title||'SYSTEM').toUpperCase();
 $('demo').style.display='block';
 
 steps.forEach((step,i)=>{
@@ -425,10 +494,10 @@ label.textContent='SYSTEM STAGE '+(i+1);
 node.appendChild(label);
 
 const heading=document.createElement('strong');
-heading.textContent=step.title;
+heading.textContent=step.title||'SYSTEM PROCESS';
 node.appendChild(heading);
 
-if(step.flow.length){
+if(step.flow&&step.flow.length){
 const diagram=document.createElement('div');
 diagram.className='diagram';
 diagram.appendChild(createDiagram(step.flow));
@@ -439,15 +508,21 @@ stage.appendChild(node);
 });
 }
 
+function renderDiagram(text,question){
+let steps=parseDiagram(text);
+if(!steps&&isHowTo(question)){
+steps=extractFallbackSteps(text);
+}
+if(steps)showDemo(steps,question||'SYSTEM ANALYSIS');
+else if(!isHowTo(question)){
+$('demo').style.display='none';
+}
+}
+
 $('demoClear').onclick=()=>{
 $('demo').style.display='none';
 $('demoStage').replaceChildren();
 };
-
-function renderDiagram(text,question){
-const steps=parseDiagram(text);
-if(steps)showDemo(steps,question);
-}
 
 /* IMAGE AND VIDEO REFERENCES */
 
@@ -524,9 +599,10 @@ Speak naturally, confidently, and intelligently.
 Maintain a stern but friendly personality.
 Provide detailed educational explanations.
 When explaining engineering, technology, mechanics, architecture, or science, provide detailed diagrams.
-End helpful technical explanations with a line in this exact format:
+For technical explanations, include a DIAGRAM line using this exact format:
 DIAGRAM: step name ~ component > component > *key component | step name ~ component > component > result
-Use 3-6 steps where appropriate.
+Use 3-6 stages when appropriate. Make the stages specific to the subject.
+Use + to show components that connect or operate together.
 For visual references, use:
 [IMAGE: subject]
 [VIDEO: subject]
@@ -846,7 +922,6 @@ setInterval(updateClock,1000);
 updateWeather();
 setInterval(updateWeather,600000);
 initialize();
-
 </script>
 </body>
 </html>
