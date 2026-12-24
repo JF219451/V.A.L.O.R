@@ -64,6 +64,7 @@ body.thinking .r1,body.thinking .r3{animation-duration:2s}
 #status{font-size:13px;letter-spacing:5px;color:var(--r);text-align:center;min-height:20px;margin-bottom:15px}
 #viewRender{display:none;margin:0 0 14px;padding:10px 20px;font-size:12px;letter-spacing:4px;background:rgba(40,0,0,.85);color:#fff;border:1px solid var(--r);border-radius:6px;box-shadow:0 0 18px var(--r);animation:beat 1.6s ease-in-out infinite}
 #viewRender small{display:block;font-size:8px;letter-spacing:2px;color:#ff9a9a;margin-top:4px}
+#clearRender{display:none;margin:-4px 0 14px;padding:7px 16px;font-size:10px;letter-spacing:3px}
 .launchBtn{display:none;position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:70;text-align:center;text-decoration:none;background:var(--r);color:#000;font-weight:bold;letter-spacing:3px;padding:18px;border-radius:8px;box-shadow:0 0 28px var(--r);animation:beat 1.4s ease-in-out infinite}
 @keyframes beat{50%{box-shadow:0 0 50px 10px var(--r)}}
 .panel{border:1px solid var(--line);background:var(--panel);border-radius:7px;padding:14px;margin:10px 0}
@@ -93,7 +94,7 @@ button.secondary{background:#270000}
 #voiceSelect{width:100%;margin:10px 0}
 #footer{text-align:center;padding:20px 0;font-size:9px;color:#551010;letter-spacing:2px}
 /* FULL PAGE RENDER VIEW. To make it blue like the picture, change --hc below to 60,170,255 */
-#renderView{--hc:255,42,42;--st:min(88vw,54vh,540px);display:none;position:fixed;inset:0;z-index:100;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 18px);background:radial-gradient(circle at 50% 30%,rgba(var(--hc),.16),#060000 58%,#000);clip-path:circle(0px at var(--cx,50%) var(--cy,25%));transition:clip-path .8s cubic-bezier(.2,.8,.2,1)}
+#renderView{--hc:255,42,42;--st:min(88vw,54vh,540px);display:none;position:fixed;inset:0;z-index:100;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 18px);background:radial-gradient(circle at 50% 30%,rgba(var(--hc),.16),#060000 58%,#000),#000;clip-path:circle(0px at var(--cx,50%) var(--cy,25%));transition:clip-path .8s cubic-bezier(.2,.8,.2,1)}
 #renderView.open{clip-path:circle(160vmax at var(--cx,50%) var(--cy,25%))}
 #renderClose{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:14px;z-index:120;width:46px;height:46px;padding:0;border-radius:50%;font-size:22px;line-height:1;color:#fff;background:rgba(25,0,0,.92);border:1px solid rgb(var(--hc));box-shadow:0 0 16px rgba(var(--hc),.7)}
 .rvTop{display:flex;align-items:center;justify-content:center;gap:12px;margin:6px 56px 0}
@@ -166,6 +167,7 @@ body.speaking .wv i{animation:wave .7s ease-in-out infinite}
 <div id='status'>INITIALIZING</div>
 <div class='sideLabel' id='hint'>TAP THE REACTOR TO START // THEN JUST TALK</div>
 <button id='viewRender'>VIEW RENDER<small>DOUBLE-TAP THE REACTOR OR TAP HERE</small></button>
+<button class='secondary' id='clearRender'>CLEAR RENDER</button>
 </section>
 <section class='panel'>
 <div class='panelTitle'>SYSTEM DIAGNOSTICS</div>
@@ -243,7 +245,7 @@ body.speaking .wv i{animation:wave .7s ease-in-out infinite}
 <div class='rvPanel'><h4>ANALYSIS</h4><div id='rvAnalysis'></div></div>
 </div>
 </div>
-<div id='rvBar'><button class='secondary' id='rvReplay'>REPLAY</button><button class='secondary' id='rvSave'>SAVE SVG</button><button class='primary' id='rvTalk'>TALK</button><button class='secondary' id='rvExit'>CLOSE</button></div>
+<div id='rvBar'><button class='secondary' id='rvReplay'>REPLAY</button><button class='secondary' id='rvSave'>SAVE SVG</button><button class='primary' id='rvTalk'>TALK</button><button class='secondary' id='rvClear'>CLEAR RENDER</button><button class='secondary' id='rvExit'>CLOSE</button></div>
 </div>
 <script>
 'use strict';
@@ -329,6 +331,7 @@ function cleanForSpeech(text){
 }
 
 function speak(text){
+  stopRecNow();
   if (muted){ setVoice('MUTED'); resumeListening(); return; }
   if (!('speechSynthesis' in window)){ setVoice('UNAVAILABLE'); resumeListening(); return; }
   speechSynthesis.cancel();
@@ -380,7 +383,33 @@ function cleanNum(v){
   return isFinite(n) ? Math.max(-60, Math.min(340, n)) : null;
 }
 
+function num01(v, lo, hi){
+  const n = parseFloat(v);
+  return isFinite(n) ? Math.min(hi, Math.max(lo, n)) : null;
+}
+// Optional look controls on any element: w (line weight), tone (fill glow), solid (opaque dark body that hides what is behind it), dash (hidden edge), hi (highlight), o (opacity)
+function applyStyle(el, item){
+  const type = el.tagName.toLowerCase();
+  if (type === 'text') return;
+  const src = Object.assign({}, item, (item.attrs && typeof item.attrs === 'object') ? item.attrs : {});
+  const w = num01(src.w, 0.2, 3);
+  if (w !== null) el.style.strokeWidth = String(w);
+  const tone = num01(src.tone, 0, 1);
+  if (src.solid === true && type !== 'line') el.style.fill = '#0b0000';
+  else if (tone !== null && type !== 'line') el.style.fill = 'rgba(255,40,40,' + tone + ')';
+  if (src.hi === true) el.style.stroke = '#ffd0d0';
+  if (src.dash === true){ el.style.strokeDasharray = '3 2'; el.dataset.dash = '1'; }
+  const o = num01(src.o, 0.1, 1);
+  if (o !== null){ el.style.strokeOpacity = String(o); el.style.fillOpacity = String(o); }
+}
+
 function buildNode(item){
+  const el = buildNodeBase(item);
+  if (el) applyStyle(el, item);
+  return el;
+}
+
+function buildNodeBase(item){
   if (!item || typeof item !== 'object') return null;
   const type = String(item.type || '').toLowerCase();
   const names = ATTRS[type];
@@ -431,7 +460,7 @@ function animateIn(el, delay){
   if (el.tagName.toLowerCase() !== 'text'){
     try { if (typeof el.getTotalLength === 'function') L = el.getTotalLength(); } catch (err) { L = 0; }
   }
-  if (L > 0 && isFinite(L)){
+  if (L > 0 && isFinite(L) && !el.dataset.dash){
     el.style.strokeDasharray = String(L);
     el.style.strokeDashoffset = String(L);
     el.style.animation = 'drawLine 1.1s ease ' + delay + 's forwards';
@@ -444,11 +473,11 @@ function animateIn(el, delay){
 function fillSvg(svg, data){
   svg.replaceChildren();
   let n = 0;
-  (Array.isArray(data.elements) ? data.elements : []).slice(0, 100).forEach(item => {
+  (Array.isArray(data.elements) ? data.elements : []).slice(0, 240).forEach(item => {
     const el = buildNode(item);
     if (!el) return;
     svg.appendChild(el);
-    animateIn(el, n * 0.05);
+    animateIn(el, n * Math.min(0.05, 4 / Math.max(1, (data.elements || []).length)));
     n++;
   });
   return n;
@@ -535,6 +564,7 @@ function stripDrawingPayload(text){
 function setRenderReady(on){
   renderReady = on;
   $('viewRender').style.display = on ? 'inline-block' : 'none';
+  $('clearRender').style.display = on ? 'inline-block' : 'none';
   $('reactor').classList.toggle('drawing', on);
 }
 function clearReactorDrawing(){
@@ -621,10 +651,18 @@ function closeRender(){
   rvTimer = setTimeout(() => { v.style.display = 'none'; }, 850);
 }
 
+// Removes the render completely: closes the full page view, empties the reactor, forgets the drawing.
+function clearRender(){
+  closeRender();
+  clearReactorDrawing();
+  lastRender = null;
+  setTimeout(() => { if (!lastRender) $('renderSvg').replaceChildren(); }, 900);
+}
+
 function saveRender(){
   if (!lastRender) return;
   const clone = $('renderSvg').cloneNode(true);
-  clone.querySelectorAll('*').forEach(n => n.removeAttribute('style'));
+  clone.querySelectorAll('*').forEach(n => { n.style.animation = ''; n.style.opacity = ''; n.style.strokeDashoffset = ''; if (!n.dataset.dash) n.style.strokeDasharray = ''; });
   ['style', 'id', 'class'].forEach(a => clone.removeAttribute(a));
   clone.setAttribute('xmlns', SVGNS);
   clone.setAttribute('width', '810');
@@ -656,6 +694,8 @@ function saveRender(){
 
 $('renderClose').onclick = closeRender;
 $('rvExit').onclick = closeRender;
+$('rvClear').onclick = clearRender;
+$('clearRender').onclick = clearRender;
 $('rvReplay').onclick = () => { if (lastRender) fillSvg($('renderSvg'), lastRender.data); };
 $('rvSave').onclick = saveRender;
 $('rvTalk').onclick = toggleHandsFree;
@@ -727,7 +767,7 @@ async function lightsCmd(text, action){
   try {
     const r = await fetch(LIGHTS_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action})});
     const d = await r.json();
-    if (!r.ok || !d.ok) throw new Error(d.error || 'Govee refused the command');
+    if (!r.ok || !d.ok) throw new Error(d.error || d.message || 'Govee refused the command');
     if (!d.count) throw new Error('No lights found on your Govee account');
     localReply(text, action === 'on' ? 'Lights on.' : 'Lights off.');
   } catch (e){
@@ -794,7 +834,7 @@ async function ask(text){
     });
     let data;
     try { data = await response.json(); } catch (err) { throw new Error('The VALOR server returned an unreadable response.'); }
-    if (!response.ok) throw new Error(data.error || 'Request failed: ' + response.status);
+    if (!response.ok) throw new Error(data.error || data.reply || data.message || 'Request failed: ' + response.status);
     if (typeof data.reply !== 'string') throw new Error('Invalid response from VALOR server.');
     const raw = data.reply;
     const diagram = extractDiagram(raw);
@@ -842,7 +882,8 @@ $('stop').onclick = stopSpeech;
 $('testVoice').onclick = () => {
   unlockSpeech();
   if (muted){ addMessage('error', 'Unmute VALOR before testing his voice.'); return; }
-  speak('I am VALOR. Systems are operational. State your command.');
+  stopRecNow();
+  setTimeout(() => { try { speechSynthesis.cancel(); speechSynthesis.resume(); } catch (err) {} speak('I am VALOR. Systems are operational. State your command.'); }, 450);
 };
 document.querySelectorAll('[data-command]').forEach(b => { b.onclick = () => { unlockSpeech(); if (!busy) ask(b.dataset.command); }; });
 
